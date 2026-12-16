@@ -132,3 +132,19 @@ real FPL responses, trimmed and with manager names anonymised. The tests cover:
 * settings persistence, themes and contrast
 * onboarding, navigation, exit confirmation and settings
 * layouts at 320, 412 and 600 dp widths
+
+## GitHub Actions
+`.github/workflows/android.yml` runs on every push. It analyzes and tests the code,
+then builds the debug APK, the release APKs (universal and per-ABI) and the AAB.
+Download them from **Actions → Android build → (a run) → Artifacts**.
+
+Optional repository secrets (Settings → Secrets and variables → Actions):
+
+| Secret | Content |
+|---|---|
+| `NEXUS_KEYSTORE_BASE64` | `base64 -w0 upload.jks` output |
+| `NEXUS_KEYSTORE_PASSWORD`, `NEXUS_KEY_ALIAS`, `NEXUS_KEY_PASSWORD` | Keystore credentials |
+| `ADMOB_APP_ID` | AdMob App ID |
+| `NEXUS_PROD_CONFIG_JSON` | Contents of `config/prod.json` (ad unit IDs, URLs) |
+
+Without these secrets, builds are debug-signed and use test ads.
