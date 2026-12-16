@@ -451,8 +451,10 @@ class _ArtLiveState extends State<_ArtLive> with SingleTickerProviderStateMixin 
         _ArtCard(
           width: 140,
           height: 110,
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Row(mainAxisSize: MainAxisSize.min, children: [
               Container(
                   width: 8,
                   height: 8,
@@ -463,6 +465,7 @@ class _ArtLiveState extends State<_ArtLive> with SingleTickerProviderStateMixin 
             const SizedBox(height: 6),
             const Text('67 pts', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
           ]),
+          ),
         ),
       ]),
     );
@@ -485,10 +488,14 @@ class _ArtConnect extends StatelessWidget {
               Icon(Icons.badge_rounded, color: p, size: 34),
               const SizedBox(width: 10),
               const Expanded(
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Manager ID', style: TextStyle(fontSize: 10)),
-                  Text('••••••', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
-                ]),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('Manager ID', style: TextStyle(fontSize: 10)),
+                    Text('••••••', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                  ]),
+                ),
               ),
             ]),
           ),

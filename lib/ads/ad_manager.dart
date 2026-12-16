@@ -16,7 +16,9 @@ import '../core/config/ad_config.dart';
 ///   [enterProtectedFlow]).
 /// * Grants rewards only from the SDK's `onUserEarnedReward` callback.
 class AdManager {
-  AdManager({DateTime Function()? clock}) : _now = clock ?? DateTime.now;
+  AdManager({DateTime Function()? clock}) : _now = clock ?? DateTime.now {
+    _sessionStart = _now();
+  }
 
   final DateTime Function() _now;
 
@@ -25,7 +27,7 @@ class AdManager {
   bool _canRequestAds = false;
   bool _privacyOptionsRequired = false;
 
-  late final DateTime _sessionStart = _now();
+  late final DateTime _sessionStart;
   DateTime? _lastFullScreen;
   DateTime? _lastInterstitial;
   DateTime? _lastAppOpen;
@@ -158,6 +160,22 @@ class AdManager {
     }
     return true;
   }
+
+  /// Records that a full-screen ad of [kind] was just shown, exactly as the
+  /// show paths do. Lets tests exercise the frequency caps without the SDK.
+  @visibleForTesting
+  void debugRecordShown({bool interstitial = false, bool appOpen = false}) {
+    final now = _now();
+    _lastFullScreen = now;
+    if (interstitial) _lastInterstitial = now;
+    if (appOpen) _lastAppOpen = now;
+  }
+
+  @visibleForTesting
+  bool get appOpenExpiredForTest => _appOpenExpired;
+
+  @visibleForTesting
+  void debugSetAppOpenLoadedAt(DateTime? t) => _appOpenLoadedAt = t;
 
   bool get _appOpenExpired =>
       _appOpenLoadedAt == null ||

@@ -150,7 +150,8 @@ class AuthService {
             'Could not refresh your session ($status).',
             statusCode: status);
       }
-      final j = asMap(jsonDecode(res.data as String));
+      final raw = res.data;
+      final j = asMap(raw is String ? jsonDecode(raw) : raw);
       final access = asStringOrNull(j['access_token']);
       if (access == null) {
         await _expire();

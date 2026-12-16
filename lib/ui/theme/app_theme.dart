@@ -163,8 +163,15 @@ class AppColors extends ThemeExtension<AppColors> {
 class AppTheme {
   AppTheme._();
 
-  static Color onColor(Color c) =>
-      c.computeLuminance() > 0.45 ? const Color(0xFF071018) : Colors.white;
+  /// Picks dark or white foreground, whichever has the higher WCAG contrast
+  /// against [c].
+  static Color onColor(Color c) {
+    const dark = Color(0xFF071018);
+    final l = c.computeLuminance();
+    final withWhite = 1.05 / (l + 0.05);
+    final withDark = (l + 0.05) / (dark.computeLuminance() + 0.05);
+    return withDark >= withWhite ? dark : Colors.white;
+  }
 
   /// Darkens bright accents in light mode so text/icons keep WCAG contrast
   /// on light surfaces.

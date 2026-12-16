@@ -64,12 +64,19 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
               child: Row(children: [
                 Text('${list.length} players',
                     style: TextStyle(color: c.muted, fontSize: 12.5, fontWeight: FontWeight.w600)),
+                const SizedBox(width: Gap.s),
                 const Spacer(),
                 if (b.offline)
                   FreshnessBadge(fetchedAt: b.fetchedAt, offline: true)
                 else
-                  Text('Long-press to compare',
-                      style: TextStyle(color: c.muted, fontSize: 12)),
+                  Flexible(
+                    flex: 6,
+                    child: Text('Long-press to compare',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
+                        style: TextStyle(color: c.muted, fontSize: 12)),
+                  ),
               ]),
             ),
             Expanded(

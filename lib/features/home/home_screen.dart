@@ -153,12 +153,15 @@ class _DeadlineCard extends StatelessWidget {
               Row(children: [
                 Icon(Icons.timer_outlined, color: onP.withValues(alpha: 0.85), size: 18),
                 const SizedBox(width: 6),
-                Text('${next.name} deadline',
-                    style: TextStyle(
-                        color: onP.withValues(alpha: 0.9),
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13)),
-                const Spacer(),
+                Expanded(
+                  child: Text('${next.name} deadline',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          color: onP.withValues(alpha: 0.9),
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13)),
+                ),
                 if (bootstrap.isGameweekLive)
                   Pill('${current!.name} LIVE',
                       color: onP.withValues(alpha: 0.18), textColor: onP, dense: true),
@@ -166,7 +169,10 @@ class _DeadlineCard extends StatelessWidget {
               const SizedBox(height: Gap.s),
               Countdown(
                 target: next.deadline!,
-                builder: (context, r, text) => Text(
+                builder: (context, r, text) => FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
                   text,
                   key: const Key('deadline_countdown'),
                   style: TextStyle(
@@ -176,6 +182,7 @@ class _DeadlineCard extends StatelessWidget {
                     letterSpacing: -0.5,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
+                ),
                 ),
               ),
               Text(Fmt.kickoff(next.deadline),
@@ -197,7 +204,7 @@ class _ConnectCard extends StatelessWidget {
         Row(children: [
           Icon(Icons.link_rounded, color: Theme.of(context).colorScheme.primary),
           const SizedBox(width: Gap.s),
-          Text('Connect your FPL team', style: t.titleMedium),
+          Expanded(child: Text('Connect your FPL team', style: t.titleMedium)),
         ]),
         const SizedBox(height: Gap.s),
         Text(
@@ -510,7 +517,9 @@ class _QuickGrid extends StatelessWidget {
           AppCard(
             padding: const EdgeInsets.all(Gap.s),
             onTap: it.$3,
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
@@ -525,6 +534,7 @@ class _QuickGrid extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
             ]),
+            ),
           ),
       ],
     );
