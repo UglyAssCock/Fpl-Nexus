@@ -79,17 +79,24 @@ class PlayerTile extends StatelessWidget {
                 ),
                 if (next.isNotEmpty) ...[
                   const SizedBox(height: 5),
-                  Row(children: [
-                    for (final f in next)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 4),
-                        child: FdrChip(
-                          label: '${bootstrap.teamShort(f.opponent)}${f.isHome ? '' : ''}${f.isHome ? ' H' : ' A'}',
-                          difficulty: f.difficulty,
-                          dense: true,
-                        ),
-                      ),
-                  ]),
+                  // Clip rather than overflow on narrow screens.
+                  ClipRect(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      physics: const NeverScrollableScrollPhysics(),
+                      child: Row(children: [
+                        for (final f in next)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 4),
+                            child: FdrChip(
+                              label: '${bootstrap.teamShort(f.opponent)}${f.isHome ? ' H' : ' A'}',
+                              difficulty: f.difficulty,
+                              dense: true,
+                            ),
+                          ),
+                      ]),
+                    ),
+                  ),
                 ],
               ]),
             ),

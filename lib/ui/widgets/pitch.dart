@@ -94,6 +94,7 @@ class PitchView extends StatelessWidget {
         bottom: l.bottom,
         bottomColor: l.bottomColor,
         top: l.top,
+        onBench: onBench,
         captain: p.isCaptain,
         vice: p.isViceCaptain,
         selected: selected == p.element,
@@ -110,6 +111,7 @@ class PitchView extends StatelessWidget {
 
 class _PlayerSlot extends StatelessWidget {
   const _PlayerSlot({
+    this.onBench = false,
     super.key,
     required this.shirtTeam,
     required this.goalkeeper,
@@ -134,6 +136,7 @@ class _PlayerSlot extends StatelessWidget {
   final String top;
   final String bottom;
   final Color? bottomColor;
+  final bool onBench;
   final bool captain;
   final bool vice;
   final bool selected;
@@ -247,8 +250,10 @@ class _PlayerSlot extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 1),
                 child: Text(top,
                     maxLines: 1,
-                    style: const TextStyle(
-                        fontSize: 9.5, color: Colors.white, fontWeight: FontWeight.w600)),
+                    style: TextStyle(
+                        fontSize: 9.5,
+                        color: onBench ? AppColors.of(context).muted : Colors.white,
+                        fontWeight: FontWeight.w600)),
               ),
           ]),
         ),

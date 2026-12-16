@@ -329,6 +329,7 @@ class _ManagerSection extends ConsumerWidget {
               icon: Icons.copyright_rounded,
             ),
           ),
+          const SizedBox(width: Gap.s),
           Expanded(
             child: StatTile(
               label: 'Vice-captain',
@@ -336,6 +337,7 @@ class _ManagerSection extends ConsumerWidget {
               icon: Icons.verified_outlined,
             ),
           ),
+          const SizedBox(width: Gap.s),
           Expanded(
             child: StatTile(
               label: 'Active chip',

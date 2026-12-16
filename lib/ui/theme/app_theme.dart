@@ -104,7 +104,7 @@ class AppColors extends ThemeExtension<AppColors> {
   static const light = AppColors(
     success: Color(0xFF14A05B),
     danger: Color(0xFFD93F4C),
-    warning: Color(0xFFE59A12),
+    warning: Color(0xFFB86E00),
     muted: Color(0xFF6B7785),
     cardBorder: Color(0xFFE3E8EE),
     pitchTop: Color(0xFF2E9A5B),
@@ -161,6 +161,9 @@ class AppColors extends ThemeExtension<AppColors> {
 /// nothing is hard-coded per screen — so accent and brightness changes apply
 /// instantly app-wide.
 class AppTheme {
+  // Same family Material uses on Android; set explicitly so component
+  // styles defined here match the text theme everywhere.
+  static const _font = 'Roboto';
   AppTheme._();
 
   /// Picks dark or white foreground, whichever has the higher WCAG contrast
@@ -212,14 +215,17 @@ class AppTheme {
       error: ext.danger,
     );
 
-    final textTheme = (isDark ? Typography.material2021().white : Typography.material2021().black)
-        .apply(bodyColor: text, displayColor: text)
+    final baseText = isDark ? Typography.material2021().white : Typography.material2021().black;
+    final textTheme = baseText
         .copyWith(
-          headlineSmall: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.4, fontSize: 24),
-          titleLarge: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: -0.2, fontSize: 20),
-          titleMedium: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-          titleSmall: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-          labelSmall: const TextStyle(fontWeight: FontWeight.w600, fontSize: 11, letterSpacing: 0.3),
+          headlineSmall: baseText.headlineSmall!
+              .merge(const TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.4, fontSize: 24)),
+          titleLarge: baseText.titleLarge!
+              .merge(const TextStyle(fontWeight: FontWeight.w700, letterSpacing: -0.2, fontSize: 20)),
+          titleMedium: baseText.titleMedium!.merge(const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+          titleSmall: baseText.titleSmall!.merge(const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+          labelSmall: baseText.labelSmall!
+              .merge(const TextStyle(fontWeight: FontWeight.w600, fontSize: 11, letterSpacing: 0.3)),
         )
         .apply(bodyColor: text, displayColor: text);
 
@@ -258,7 +264,7 @@ class AppTheme {
         indicatorColor: accent.withValues(alpha: 0.18),
         elevation: 0,
         height: 68,
-        labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(
+        labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(fontFamily: _font, 
               fontSize: 11.5,
               fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
               color: s.contains(WidgetState.selected) ? text : ext.muted,
@@ -272,7 +278,7 @@ class AppTheme {
         selectedColor: accent.withValues(alpha: 0.18),
         side: BorderSide(color: ext.cardBorder),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-        labelStyle: TextStyle(color: text, fontWeight: FontWeight.w600, fontSize: 13),
+        labelStyle: TextStyle(fontFamily: _font, color: text, fontWeight: FontWeight.w600, fontSize: 13),
         checkmarkColor: accent,
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -296,7 +302,7 @@ class AppTheme {
         style: FilledButton.styleFrom(
           minimumSize: const Size(64, 48),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Gap.radiusS + 2)),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+          textStyle: const TextStyle(fontFamily: _font, fontWeight: FontWeight.w700, fontSize: 15),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -304,7 +310,7 @@ class AppTheme {
           minimumSize: const Size(64, 48),
           side: BorderSide(color: ext.cardBorder),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Gap.radiusS + 2)),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+          textStyle: const TextStyle(fontFamily: _font, fontWeight: FontWeight.w700, fontSize: 15),
         ),
       ),
       dividerTheme: DividerThemeData(color: ext.cardBorder, space: 1, thickness: 1),
@@ -334,9 +340,18 @@ class AppTheme {
         unselectedLabelColor: ext.muted,
         indicatorColor: accent,
         dividerColor: ext.cardBorder,
-        labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-        unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+        labelStyle: const TextStyle(fontFamily: _font, fontWeight: FontWeight.w700, fontSize: 14),
+        unselectedLabelStyle: const TextStyle(fontFamily: _font, fontWeight: FontWeight.w500, fontSize: 14),
         indicatorSize: TabBarIndicatorSize.label,
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? onColor(accent) : ext.muted),
+        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected)
+            ? accent
+            : (isDark ? const Color(0xFF212B37) : const Color(0xFFE3E8EE))),
+        trackOutlineColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? accent : ext.muted.withValues(alpha: 0.6)),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(

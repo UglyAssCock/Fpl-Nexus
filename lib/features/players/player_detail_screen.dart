@@ -23,7 +23,13 @@ class PlayerDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _PlayerDetailScreenState extends ConsumerState<PlayerDetailScreen> {
-  late final AdManager _ads = ref.read(adManagerProvider);
+  late final AdManager _ads;
+
+  @override
+  void initState() {
+    super.initState();
+    _ads = ref.read(adManagerProvider);
+  }
 
   @override
   void dispose() {
