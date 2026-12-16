@@ -28,8 +28,8 @@ val hasReleaseSigning = releaseStoreFile != null && file(releaseStoreFile).exist
 // AdMob application ID. Defaults to Google's official sample app ID so debug
 // builds never request production ads. Override for release with
 //   -PadmobAppId=ca-app-pub-XXXXXXXX~YYYYYYYY  or env ADMOB_APP_ID.
-val admobAppId: String = (project.findProperty("admobAppId") as String?)
-    ?: System.getenv("ADMOB_APP_ID")
+val admobAppId: String = (project.findProperty("admobAppId") as String?)?.takeIf { it.isNotBlank() }
+    ?: System.getenv("ADMOB_APP_ID")?.takeIf { it.isNotBlank() }
     ?: "ca-app-pub-3940256099942544~3347511713"
 
 android {
