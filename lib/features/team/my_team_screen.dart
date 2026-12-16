@@ -111,6 +111,20 @@ class _SquadEditorState extends ConsumerState<_SquadEditor> {
   LineupEditor get _editor => LineupEditor(widget.bootstrap);
   bool get _editable => widget.signedIn && widget.squad.isUpcoming;
 
+  /// The line-up can be rearranged (dragged / substituted) for the next
+  /// deadline. Saving still requires an authenticated session.
+  bool get _canArrange => widget.squad.isUpcoming || widget.bootstrap.nextEvent != null;
+
+  void _drop(int from, int to) {
+    final swapped = _editor.swap(_picks, from, to);
+    if (swapped == null) return;
+    setState(() {
+      _picks = swapped;
+      _swapFrom = null;
+      _swapTargets = {};
+    });
+  }
+
   bool get _dirty {
     final a = widget.squad.picks;
     if (a.length != _picks.length) return true;
@@ -175,7 +189,7 @@ class _SquadEditorState extends ConsumerState<_SquadEditor> {
               title: const Text('Make vice-captain'),
               onTap: () => Navigator.pop(ctx, 'vice'),
             ),
-          if (_editable)
+          if (_canArrange)
             ListTile(
               leading: const Icon(Icons.swap_vert_rounded),
               title: Text(pick.isStarter ? 'Substitute' : 'Bring into team'),
@@ -328,6 +342,19 @@ class _SquadEditorState extends ConsumerState<_SquadEditor> {
               ),
             ]),
           ),
+        if (_swapFrom == null && _pitch && _canArrange)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Gap.s),
+            child: Row(children: [
+              Icon(Icons.pan_tool_alt_rounded, size: 17, color: c.muted),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text('Long-press a player and drag onto another to substitute.',
+                    key: const Key('drag_hint'),
+                    style: TextStyle(color: c.muted, fontSize: 12.5, fontWeight: FontWeight.w600)),
+              ),
+            ]),
+          ),
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 220),
           child: _pitch
@@ -339,6 +366,10 @@ class _SquadEditorState extends ConsumerState<_SquadEditor> {
                   onTap: _onTap,
                   selected: _swapFrom,
                   highlighted: _swapTargets,
+                  dragTargets: _canArrange
+                      ? (e) => _editor.validSwaps(_picks, e).toSet()
+                      : null,
+                  onDrop: _canArrange ? _drop : null,
                   dimmed: _swapFrom == null
                       ? const {}
                       : _picks
@@ -358,7 +389,7 @@ class _SquadEditorState extends ConsumerState<_SquadEditor> {
                 ),
         ),
         const SizedBox(height: Gap.m),
-        if (_editable)
+        if (_canArrange && (_editable || _dirty))
           AnimatedSize(
             duration: const Duration(milliseconds: 200),
             child: _dirty
@@ -375,21 +406,25 @@ class _SquadEditorState extends ConsumerState<_SquadEditor> {
                     Expanded(
                       child: FilledButton(
                         key: const Key('save_lineup'),
-                        onPressed: _saving ? null : _save,
+                        onPressed: _saving
+                            ? null
+                            : _editable
+                                ? _save
+                                : () => context.push('/connect'),
                         child: _saving
                             ? const SizedBox(
                                 width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                            : const Text('Save line-up'),
+                            : Text(_editable ? 'Save line-up' : 'Sign in to save'),
                       ),
                     ),
                   ])
                 : const SizedBox.shrink(),
-          )
-        else
+          ),
+        if (!_editable && !_dirty)
           _InfoNote(
             text: widget.signedIn
                 ? 'Showing your team for the current gameweek.'
-                : 'Read-only view of your latest public team. Sign in with your Premier League account to change captain, bench and transfers.',
+                : 'Your latest public team. You can rearrange it here to plan; sign in with your Premier League account to save captain, bench and transfers to FPL.',
             action: widget.signedIn ? null : 'Sign in',
             onAction: () => context.push('/connect'),
           ),

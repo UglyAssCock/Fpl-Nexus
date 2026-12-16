@@ -6,7 +6,7 @@ import '../theme/app_theme.dart';
 import 'official_images.dart';
 import 'team_style.dart';
 
-/// Bordered surface card used across the app.
+/// Outlined "sticker" card with a hard offset shadow, used across the app.
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -15,6 +15,8 @@ class AppCard extends StatelessWidget {
     this.onTap,
     this.color,
     this.borderColor,
+    this.shadow = true,
+    this.radius = Gap.radius,
   });
 
   final Widget child;
@@ -22,21 +24,38 @@ class AppCard extends StatelessWidget {
   final VoidCallback? onTap;
   final Color? color;
   final Color? borderColor;
+  final bool shadow;
+  final double radius;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final c = AppColors.of(context);
-    return Material(
-      color: color ?? theme.colorScheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Gap.radius),
-        side: BorderSide(color: borderColor ?? c.cardBorder),
+    final r = BorderRadius.circular(radius);
+    // Translucent tints are composited onto the card colour so the hard
+    // shadow underneath never shows through.
+    final fill = color == null
+        ? c.card
+        : color!.a < 1
+            ? Color.alphaBlend(color!, c.card)
+            : color!;
+    return Container(
+      margin: shadow ? EdgeInsets.only(right: Gap.shadow.dx, bottom: Gap.shadow.dy) : null,
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: r,
+        border: Border.all(color: borderColor ?? c.ink, width: Gap.stroke),
+        boxShadow: shadow
+            ? [BoxShadow(color: c.shadow, offset: Gap.shadow, blurRadius: 0)]
+            : null,
       ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(padding: padding, child: child),
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: r,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(padding: padding, child: child),
+        ),
       ),
     );
   }
@@ -53,7 +72,7 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Gap.xs, Gap.l, Gap.xs, Gap.s),
+      padding: const EdgeInsets.fromLTRB(Gap.xs, Gap.xl, Gap.xs, Gap.s),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -61,15 +80,20 @@ class SectionHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: t.titleMedium),
+                Text(title.toUpperCase(),
+                    style: t.titleLarge?.copyWith(fontSize: 18, letterSpacing: 0.1)),
                 if (subtitle != null)
-                  Text(subtitle!,
-                      style: t.bodySmall?.copyWith(color: AppColors.of(context).muted)),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(subtitle!,
+                        style: t.bodySmall?.copyWith(
+                            color: AppColors.of(context).muted, fontWeight: FontWeight.w600)),
+                  ),
               ],
             ),
           ),
           if (action != null)
-            TextButton(onPressed: onAction, child: Text(action!)),
+            TextButton(onPressed: onAction, child: Text(action!.toUpperCase())),
         ],
       ),
     );
@@ -111,10 +135,10 @@ class StatTile extends StatelessWidget {
             const SizedBox(width: 4),
           ],
           Flexible(
-            child: Text(label,
+            child: Text(label.toUpperCase(),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: t.labelSmall?.copyWith(color: c.muted)),
+                style: t.labelSmall?.copyWith(fontWeight: FontWeight.w900, letterSpacing: 0.3)),
           ),
           if (calculated) ...[
             const SizedBox(width: 3),
@@ -126,8 +150,7 @@ class StatTile extends StatelessWidget {
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
           child: Text(value,
-              style: t.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800, color: valueColor, height: 1.1)),
+              style: t.headlineSmall?.copyWith(color: valueColor, height: 1.1)),
         ),
         if (caption != null)
           Text(caption!,
@@ -170,12 +193,16 @@ class Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final bg = color ?? scheme.primary.withValues(alpha: 0.14);
-    final fg = textColor ?? scheme.primary;
+    final c = AppColors.of(context);
+    final bg = color ?? c.highlight;
+    final fg = textColor ?? c.onHighlight;
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: dense ? 6 : 9, vertical: dense ? 2 : 4),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+      padding: EdgeInsets.symmetric(horizontal: dense ? 6 : 9, vertical: dense ? 2 : 3.5),
+      decoration: BoxDecoration(
+        color: Color.alphaBlend(bg, c.card),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: c.ink, width: 1.5),
+      ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[
           Icon(icon, size: dense ? 11 : 13, color: fg),
@@ -183,7 +210,7 @@ class Pill extends StatelessWidget {
         ],
         Text(text,
             style: TextStyle(
-                fontSize: dense ? 10.5 : 12, fontWeight: FontWeight.w700, color: fg)),
+                fontSize: dense ? 10.5 : 12, fontWeight: FontWeight.w900, color: fg)),
       ]),
     );
   }
@@ -233,7 +260,9 @@ class DrawnBadge extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [s.primary, Color.lerp(s.primary, s.secondary, 0.35)!],
         ),
-        border: light ? Border.all(color: s.secondary.withValues(alpha: 0.6)) : null,
+        border: Border.all(
+            color: light ? s.secondary.withValues(alpha: 0.8) : AppColors.of(context).ink,
+            width: size > 30 ? 2 : 1.4),
       ),
       child: Text(
         shortName,
@@ -273,6 +302,7 @@ class FdrChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.fdrColor(difficulty),
         borderRadius: BorderRadius.circular(7),
+        border: Border.all(color: c.ink, width: 1.4),
       ),
       child: Text(
         label,
@@ -319,25 +349,23 @@ class InitialsAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final hue = ((seed ?? initials).hashCode.abs() % 360).toDouble();
-    final a = HSLColor.fromAHSL(1, hue, 0.55, 0.45).toColor();
+    final c = AppColors.of(context);
     return Container(
       width: size,
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: LinearGradient(
-          colors: [scheme.primary, a],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: c.highlight,
+        border: Border.all(color: c.ink, width: size > 40 ? Gap.stroke : 1.8),
+        boxShadow: size > 40
+            ? [BoxShadow(color: c.ink, offset: const Offset(2, 3), blurRadius: 0)]
+            : null,
       ),
       child: Text(initials,
           style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
+              fontFamily: AppFonts.display,
+              color: c.onHighlight,
               fontSize: size * 0.36)),
     );
   }

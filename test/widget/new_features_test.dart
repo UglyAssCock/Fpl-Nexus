@@ -1,9 +1,12 @@
 import 'dart:convert';
 
+import 'package:dio/dio.dart' show RequestOptions;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nexus_xi/domain/fixture_difficulty.dart';
+import 'package:nexus_xi/domain/lineup.dart';
 import 'package:nexus_xi/features/shell/app_shell.dart';
 
 import '../helpers/fake_http.dart';
@@ -34,7 +37,7 @@ void main() {
     testWidgets('opens from Fixtures, switches venue and expands a club', (tester) async {
       final env = TestEnv();
       await env.pumpApp(tester);
-      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Fixtures')));
+      await tester.tap(find.byKey(const Key('nav_fixtures')));
       await settle(tester);
       await tester.tap(find.byKey(const Key('tab_table')));
       await settle(tester);
@@ -72,7 +75,7 @@ void main() {
     await tester.tap(find.byKey(const Key('nav_transfers')));
     await settle(tester);
     expect(find.text('No team connected'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(PopNavBar), findsOneWidget);
   });
 
   testWidgets('player profile: metric chips, bar breakdown and stat ranking', (tester) async {
@@ -121,7 +124,7 @@ void main() {
       'manager_id': 111,
     });
     await env.pumpApp(tester);
-    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('More')));
+    await tester.tap(find.byKey(const Key('nav_more')));
     await settle(tester);
     await tester.tap(find.byKey(const Key('more_account')));
     await settle(tester);
@@ -146,5 +149,120 @@ void main() {
     expect(find.text('Alpha FC'), findsNothing);
     expect(find.text('1/30'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  group('Redesign', () {
+    FakeResponse serve(RequestOptions o) {
+      final p = o.path;
+      if (RegExp(r'/entry/\d+/$').hasMatch(p)) return FakeResponse(200, fixtureText('entry.json'));
+      if (p.endsWith('/history/')) return FakeResponse(200, fixtureText('entry_history.json'));
+      if (p.contains('/picks/')) return FakeResponse(200, fixtureText('picks_gw15.json'));
+      if (p.contains('/event/') && p.endsWith('/live/')) {
+        return FakeResponse(200, fixtureText('live_gw15.json'));
+      }
+      return FakeResponse(404, '"Not found."');
+    }
+
+    Future<TestEnv> linked(WidgetTester tester) async {
+      final env = TestEnv(settings: {'manager_id': 1234567});
+      env.http.handler = serve;
+      await tester.runAsync(() => env.pumpApp(tester, size: const Size(412, 915)));
+      for (var i = 0; i < 3; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+        await settle(tester);
+      }
+      return env;
+    }
+
+    testWidgets('home shows the pop header, deadline CTA and captain cards', (tester) async {
+      await linked(tester);
+      expect(find.byKey(const Key('home_manage_team')), findsOneWidget);
+      expect(find.byKey(const Key('home_search')), findsOneWidget);
+      await tester.scrollUntilVisible(find.byKey(const Key('home_captain')), 300,
+          scrollable: find.byType(Scrollable).first);
+      expect(find.byKey(const Key('home_vice')), findsOneWidget);
+      final captain = loadBootstrap().player(loadPicks().captain!.element)!;
+      expect(find.text(captain.webName.toUpperCase()), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('search icon opens the player database', (tester) async {
+      await linked(tester);
+      await tester.tap(find.byKey(const Key('home_search')));
+      await settle(tester);
+      expect(find.text('Players'), findsWidgets);
+    });
+
+    testWidgets('My Team: dragging a bench player onto a starter substitutes them', (tester) async {
+      await linked(tester);
+      await tester.tap(find.byKey(const Key('nav_team')));
+      for (var i = 0; i < 3; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+        await settle(tester);
+      }
+      expect(find.byKey(const Key('drag_hint')), findsOneWidget);
+
+      final b = loadBootstrap();
+      final picks = loadPicks().picks;
+      final benchOutfield = picks
+          .where((p) => p.isBench && b.player(p.element)?.positionId != 1)
+          .first
+          .element;
+      final target = LineupEditor(b).validSwaps(picks, benchOutfield).first;
+
+      final from = find.byKey(ValueKey('drag_$benchOutfield'));
+      final to = find.byKey(ValueKey('drag_$target'));
+      await tester.ensureVisible(find.byKey(const Key('pitch_bench')));
+      await settle(tester);
+      final gesture = await tester.startGesture(tester.getCenter(from));
+      await tester.pump(const Duration(milliseconds: 400));
+      await gesture.moveTo(tester.getCenter(to));
+      await tester.pump(const Duration(milliseconds: 100));
+      await gesture.up();
+      await settle(tester);
+
+      // The dragged player is now a starter: the bench no longer contains them.
+      final bench = find.byKey(const Key('pitch_bench'));
+      expect(find.descendant(of: bench, matching: find.byKey(ValueKey('slot_$benchOutfield'))),
+          findsNothing);
+      expect(find.descendant(of: bench, matching: find.byKey(ValueKey('slot_$target'))),
+          findsOneWidget);
+      // Saving needs a signed-in session.
+      await tester.scrollUntilVisible(find.byKey(const Key('save_lineup')), 200);
+      expect(find.text('Sign in to save'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Transfers shows all 15 players on a pitch; remove leaves an empty slot',
+        (tester) async {
+      await linked(tester);
+      await tester.tap(find.byKey(const Key('nav_transfers')));
+      for (var i = 0; i < 3; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+        await settle(tester);
+      }
+      expect(find.byKey(const Key('transfer_pitch')), findsOneWidget);
+      final ids = loadPicks().picks.map((p) => p.element).toList();
+      for (final id in ids) {
+        expect(find.byKey(ValueKey('tslot_$id')), findsOneWidget, reason: '$id');
+      }
+      expect(find.byKey(const Key('planner_mode')), findsOneWidget);
+
+      final victim = ids.last;
+      await tester.ensureVisible(find.byKey(ValueKey('tslot_$victim')));
+      await tester.tap(find.byKey(ValueKey('tslot_$victim')));
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('slot_remove')));
+      await settle(tester);
+      expect(find.byKey(ValueKey('empty_$victim')), findsOneWidget);
+      expect(find.byKey(ValueKey('tslot_$victim')), findsNothing);
+
+      // Tapping the empty slot opens the replacement picker.
+      await tester.tap(find.byKey(ValueKey('empty_$victim')));
+      await settle(tester);
+      final name = loadBootstrap().player(victim)!.webName;
+      expect(find.text('Replace $name'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

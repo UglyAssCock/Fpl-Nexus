@@ -25,7 +25,9 @@ class MoreScreen extends ConsumerWidget {
         AppCard(
           key: Key('more_$key'),
           padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.m),
-          onTap: () => route == '/transfers' ? context.go(route) : context.push(route),
+          onTap: () => const {'/transfers', '/leagues'}.contains(route)
+              ? context.go(route)
+              : context.push(route),
           child: Row(children: [
             Container(
               width: 42,
@@ -89,7 +91,8 @@ class MoreScreen extends ConsumerWidget {
           const SizedBox(height: Gap.s),
           tile('chips', Icons.bolt_rounded, 'Chips', 'Availability and activation', '/chips'),
           const SizedBox(height: Gap.s),
-          tile('leagues', Icons.emoji_events_outlined, 'Leagues', 'Classic and head-to-head standings', '/leagues'),
+          tile('players', Icons.groups_rounded, 'Player database', 'Search, filter and compare every player',
+              '/players'),
           const SectionHeader('Analyse'),
           tile('table', Icons.format_list_numbered_rounded, 'Premier League table',
               'Standings, form, home and away', '/table'),

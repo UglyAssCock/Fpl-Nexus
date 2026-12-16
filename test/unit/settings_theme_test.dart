@@ -9,10 +9,10 @@ import 'package:nexus_xi/ui/theme/app_theme.dart';
 
 void main() {
   group('Settings persistence', () {
-    test('defaults: system theme, FPL green, exit confirmation on', () {
+    test('defaults: system theme, electric blue, exit confirmation on', () {
       final s = AppSettings.load(MemoryKeyValueStore());
       expect(s.themeMode, ThemeMode.system);
-      expect(s.accent, AccentColor.pitchGreen);
+      expect(s.accent, AccentColor.blue);
       expect(s.exitConfirmation, isTrue);
       expect(s.onboardingDone, isFalse);
     });

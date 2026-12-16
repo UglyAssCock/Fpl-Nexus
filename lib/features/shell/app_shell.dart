@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../state/settings.dart';
+import '../../ui/theme/app_theme.dart';
 
 /// Bottom-navigation shell. Handles the Android back button at the root:
 /// * on another tab → returns to Home;
@@ -14,32 +15,13 @@ class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.shell});
   final StatefulNavigationShell shell;
 
-  static const _destinations = [
-    NavigationDestination(
-        icon: Icon(Icons.space_dashboard_outlined),
-        selectedIcon: Icon(Icons.space_dashboard_rounded),
-        label: 'Home'),
-    NavigationDestination(
-        icon: Icon(Icons.stadium_outlined),
-        selectedIcon: Icon(Icons.stadium_rounded),
-        label: 'My Team'),
-    NavigationDestination(
-        key: Key('nav_transfers'),
-        icon: Icon(Icons.swap_horiz_rounded),
-        selectedIcon: Icon(Icons.swap_horizontal_circle_rounded),
-        label: 'Transfers'),
-    NavigationDestination(
-        icon: Icon(Icons.groups_outlined),
-        selectedIcon: Icon(Icons.groups_rounded),
-        label: 'Players'),
-    NavigationDestination(
-        icon: Icon(Icons.calendar_month_outlined),
-        selectedIcon: Icon(Icons.calendar_month_rounded),
-        label: 'Fixtures'),
-    NavigationDestination(
-        icon: Icon(Icons.grid_view_outlined),
-        selectedIcon: Icon(Icons.grid_view_rounded),
-        label: 'More'),
+  static const destinations = <PopNavItem>[
+    PopNavItem('Home', Icons.home_rounded, key: Key('nav_home')),
+    PopNavItem('My Team', Icons.stadium_rounded, key: Key('nav_team')),
+    PopNavItem('Transfers', Icons.swap_horiz_rounded, key: Key('nav_transfers')),
+    PopNavItem('Leagues', Icons.emoji_events_rounded, key: Key('nav_leagues')),
+    PopNavItem('Fixtures', Icons.calendar_month_rounded, key: Key('nav_fixtures')),
+    PopNavItem('More', Icons.grid_view_rounded, key: Key('nav_more')),
   ];
 
   @override
@@ -61,16 +43,10 @@ class AppShell extends ConsumerWidget {
       },
       child: Scaffold(
         body: shell,
-        bottomNavigationBar: NavigationBar(
+        bottomNavigationBar: PopNavBar(
+          items: destinations,
           selectedIndex: shell.currentIndex,
-          destinations: _destinations,
-          // Six destinations: on narrow phones only the selected label is
-          // shown so every icon keeps a comfortable touch target.
-          labelBehavior: MediaQuery.sizeOf(context).width < 380
-              ? NavigationDestinationLabelBehavior.onlyShowSelected
-              : NavigationDestinationLabelBehavior.alwaysShow,
-          onDestinationSelected: (i) =>
-              shell.goBranch(i, initialLocation: i == shell.currentIndex),
+          onSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
         ),
       ),
     );
@@ -102,4 +78,93 @@ Future<bool?> showExitDialog(BuildContext context) {
       ),
     ),
   );
+}
+
+class PopNavItem {
+  const PopNavItem(this.label, this.icon, {this.key});
+  final String label;
+  final IconData icon;
+  final Key? key;
+}
+
+/// Bottom bar in the brand band colour. The selected tab sits in a
+/// highlight-coloured rounded square with an ink outline.
+class PopNavBar extends StatelessWidget {
+  const PopNavBar({
+    super.key,
+    required this.items,
+    required this.selectedIndex,
+    required this.onSelected,
+  });
+
+  final List<PopNavItem> items;
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    return Material(
+      color: c.band,
+      child: Container(
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: c.ink, width: Gap.stroke))),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 70,
+            child: Row(children: [
+              for (var i = 0; i < items.length; i++)
+                Expanded(child: _tab(context, c, i)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tab(BuildContext context, AppColors c, int i) {
+    final item = items[i];
+    final selected = i == selectedIndex;
+    final fg = selected ? c.onHighlight : c.onBand;
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: item.label,
+      excludeSemantics: true,
+      child: InkResponse(
+        key: item.key,
+        onTap: () => onSelected(i),
+        radius: 34,
+        child: Center(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            margin: const EdgeInsets.symmetric(horizontal: 2.5, vertical: 7),
+            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 5),
+            decoration: BoxDecoration(
+              color: selected ? c.highlight : Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: selected ? c.ink : Colors.transparent, width: 2.2),
+              boxShadow: selected
+                  ? [BoxShadow(color: c.ink, offset: const Offset(2, 2.5), blurRadius: 0)]
+                  : null,
+            ),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Icon(item.icon, size: 22, color: fg),
+              const SizedBox(height: 2),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(item.label.toUpperCase(),
+                    maxLines: 1,
+                    style: TextStyle(
+                        fontFamily: AppFonts.display,
+                        fontSize: 9.5,
+                        letterSpacing: 0.2,
+                        color: fg)),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
 }

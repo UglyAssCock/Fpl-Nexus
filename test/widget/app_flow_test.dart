@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nexus_xi/features/shell/app_shell.dart';
 import 'package:nexus_xi/core/config/app_config.dart';
 import 'package:nexus_xi/features/account/connect_screen.dart';
 import 'package:nexus_xi/state/settings.dart';
@@ -24,7 +25,7 @@ void main() {
       await settle(tester);
 
       expect(AppSettings.load(env.store).onboardingDone, isTrue);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(PopNavBar), findsOneWidget);
       expect(env.ads.initialiseCalls, 1, reason: 'ads start only after onboarding');
     });
 
@@ -33,7 +34,7 @@ void main() {
       await env.pumpApp(tester);
       await tester.tap(find.byKey(const Key('onboarding_skip')));
       await settle(tester);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(PopNavBar), findsOneWidget);
     });
 
     testWidgets('ads are not initialised while onboarding is showing', (tester) async {
@@ -48,15 +49,16 @@ void main() {
     testWidgets('bottom navigation switches between the six sections', (tester) async {
       final env = TestEnv();
       await env.pumpApp(tester);
-      final nav = find.byType(NavigationBar);
-      expect(nav, findsOneWidget);
-      for (final label in ['My Team', 'Transfers', 'Players', 'Fixtures', 'More', 'Home']) {
-        await tester.tap(find.descendant(of: nav, matching: find.text(label)));
+      expect(find.byType(PopNavBar), findsOneWidget);
+      for (final k in ['team', 'transfers', 'leagues', 'fixtures', 'more', 'home']) {
+        await tester.tap(find.byKey(Key('nav_$k')));
         await settle(tester);
+        expect(tester.widget<PopNavBar>(find.byType(PopNavBar)).selectedIndex,
+            ['home', 'team', 'transfers', 'leagues', 'fixtures', 'more'].indexOf(k));
       }
-      await tester.tap(find.descendant(of: nav, matching: find.text('More')));
+      await tester.tap(find.byKey(const Key('nav_more')));
       await settle(tester);
-      for (final k in ['accounts', 'chips', 'leagues', 'table', 'live', 'stats', 'history', 'settings']) {
+      for (final k in ['accounts', 'chips', 'players', 'table', 'live', 'stats', 'history', 'settings']) {
         await tester.scrollUntilVisible(find.byKey(Key('more_$k')), 200);
         expect(find.byKey(Key('more_$k')), findsOneWidget);
       }
@@ -75,7 +77,7 @@ void main() {
       await tester.tap(find.byKey(const Key('exit_cancel')));
       await settle(tester);
       expect(find.text('هل تريد الخروج من التطبيق؟'), findsNothing);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(PopNavBar), findsOneWidget);
     });
 
     testWidgets('Exit confirms and closes the app', (tester) async {
@@ -96,19 +98,19 @@ void main() {
     testWidgets('back on another tab returns Home without a dialog', (tester) async {
       final env = TestEnv();
       await env.pumpApp(tester);
-      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Players')));
+      await tester.tap(find.byKey(const Key('nav_leagues')));
       await settle(tester);
       await tester.binding.handlePopRoute();
       await settle(tester);
       expect(find.text('هل تريد الخروج من التطبيق؟'), findsNothing);
-      final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
+      final bar = tester.widget<PopNavBar>(find.byType(PopNavBar));
       expect(bar.selectedIndex, 0);
     });
 
     testWidgets('back inside a nested page pops the page, not the app', (tester) async {
       final env = TestEnv();
       await env.pumpApp(tester);
-      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('More')));
+      await tester.tap(find.byKey(const Key('nav_more')));
       await settle(tester);
       await tapCentered(tester, find.byKey(const Key('more_settings')));
       await settle(tester);
@@ -138,7 +140,7 @@ void main() {
     Future<TestEnv> openSettings(WidgetTester tester) async {
       final env = TestEnv();
       await env.pumpApp(tester);
-      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('More')));
+      await tester.tap(find.byKey(const Key('nav_more')));
       await settle(tester);
       await tapCentered(tester, find.byKey(const Key('more_settings')));
       await settle(tester);
@@ -192,14 +194,14 @@ void main() {
 
   group('Responsive layouts render without overflow', () {
     for (final size in const [Size(320, 640), Size(412, 915), Size(600, 1024)]) {
-      testWidgets('home, players and fixtures at ${size.width.toInt()}x${size.height.toInt()}', (tester) async {
+      testWidgets('every tab at ${size.width.toInt()}x${size.height.toInt()}', (tester) async {
         final env = TestEnv();
         await env.pumpApp(tester, size: size);
         expect(tester.takeException(), isNull);
-        for (final label in ['Players', 'Fixtures', 'More']) {
-          await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(label)));
+        for (final k in ['team', 'transfers', 'leagues', 'fixtures', 'more']) {
+          await tester.tap(find.byKey(Key('nav_$k')));
           await settle(tester);
-          expect(tester.takeException(), isNull, reason: label);
+          expect(tester.takeException(), isNull, reason: k);
         }
       });
     }

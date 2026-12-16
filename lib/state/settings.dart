@@ -10,7 +10,7 @@ import 'core_providers.dart';
 class AppSettings {
   const AppSettings({
     this.themeMode = ThemeMode.system,
-    this.accent = AccentColor.pitchGreen,
+    this.accent = AccentColor.blue,
     this.onboardingDone = false,
     this.exitConfirmation = true,
     this.notifyDeadline = false,
@@ -79,7 +79,10 @@ class AppSettings {
   static AppSettings load(KeyValueStore s) {
     const d = AppSettings();
     final mode = s.get<int>(_K.theme) ?? 0;
-    final accent = s.get<int>(_K.accent) ?? 0;
+    // The 2026 redesign is built around the blue + lime palette: move every
+    // install to it once; later choices are kept.
+    final redesigned = s.get<bool>(_K.design2) ?? false;
+    final accent = redesigned ? (s.get<int>(_K.accent) ?? d.accent.index) : d.accent.index;
     return AppSettings(
       themeMode: ThemeMode.values[mode.clamp(0, ThemeMode.values.length - 1)],
       accent: AccentColor.values[accent.clamp(0, AccentColor.values.length - 1)],
@@ -101,6 +104,7 @@ class AppSettings {
   Future<void> save(KeyValueStore s) async {
     await s.set(_K.theme, ThemeMode.values.indexOf(themeMode));
     await s.set(_K.accent, accent.index);
+    await s.set(_K.design2, true);
     await s.set(_K.onboarding, onboardingDone);
     await s.set(_K.exit, exitConfirmation);
     await s.set(_K.nDeadline, notifyDeadline);
@@ -119,6 +123,7 @@ class AppSettings {
 abstract final class _K {
   static const theme = 'theme_mode';
   static const accent = 'accent';
+  static const design2 = 'design_v2';
   static const onboarding = 'onboarding_done';
   static const exit = 'exit_confirmation';
   static const nDeadline = 'notify_deadline';
@@ -135,7 +140,12 @@ abstract final class _K {
 
 class SettingsNotifier extends Notifier<AppSettings> {
   @override
-  AppSettings build() => AppSettings.load(ref.read(keyValueStoreProvider));
+  AppSettings build() {
+    final store = ref.read(keyValueStoreProvider);
+    final s = AppSettings.load(store);
+    if (store.get<bool>(_K.design2) != true) Future.microtask(() => s.save(store));
+    return s;
+  }
 
   Future<void> update(AppSettings Function(AppSettings s) change) async {
     state = change(state);

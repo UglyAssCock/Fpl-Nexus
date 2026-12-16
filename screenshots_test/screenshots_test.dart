@@ -32,6 +32,15 @@ Future<void> _loadFonts() async {
     fallback.addFont(f('Roboto-$w.ttf'));
   }
   await fallback.load();
+  // The app's bundled brand fonts.
+  Future<ByteData> a(String n) async =>
+      ByteData.view((await File('assets/fonts/$n').readAsBytes()).buffer);
+  final archivo = FontLoader('Archivo');
+  for (final w in [400, 500, 600, 700, 800, 900]) {
+    archivo.addFont(a('Archivo-$w.ttf'));
+  }
+  await archivo.load();
+  await (FontLoader('ArchivoBlack')..addFont(a('ArchivoBlack-Regular.ttf'))).load();
   final icons = FontLoader('MaterialIcons')..addFont(f('MaterialIcons-Regular.otf'));
   await icons.load();
 }
@@ -98,6 +107,12 @@ void main() {
   testWidgets('02 home', (t) async {
     await boot(t);
     await shot(t, '02_home');
+  });
+  testWidgets('02b home scrolled', (t) async {
+    await boot(t);
+    await t.drag(find.byType(ListView).first, const Offset(0, -560));
+    await settle(t, 4);
+    await shot(t, '02b_home_scrolled');
   });
   testWidgets('03 home dark', (t) async {
     await boot(t, dark: true);

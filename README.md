@@ -52,7 +52,9 @@ Requirements: Flutter 3.50+ (Dart 3.14+), Android SDK with platform 37, JDK 21+.
   official FPL image servers, cached, with drawn fallbacks.
 * **Offline first.** Responses are cached; when the network fails, cached data is
   shown with a freshness badge.
-* **Themes:** System / Light / Dark with seven accent colours, applied instantly.
+* **Pop design:** blue bands, lime stickers, ink outlines and hard shadows, with
+  System / Light / Dark modes and seven accent colours, applied instantly.
+* **Drag-and-drop line-ups** and a **15-player transfers pitch**.
 * **Ads that respect the user:** banner, interstitial, app-open and rewarded formats
   with consent (UMP), frequency caps, and no full-screen ads during onboarding,
   sign-in, transfers or live tracking. Google test IDs are used until you configure

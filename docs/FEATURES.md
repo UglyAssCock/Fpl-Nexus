@@ -4,11 +4,19 @@
 **calc** are derived by the app from official data and are never presented as
 official FPL statistics.
 
+## Design
+* Bold "pop" look: brand-colour bands, neon highlight stickers, thick ink outlines,
+  hard offset shadows and heavy uppercase display type (Archivo / Archivo Black,
+  bundled under the SIL Open Font License).
+* Electric blue + lime is the default palette; every accent colour gets its own
+  matching highlight. Light and dark modes are both supported.
+
 ## Navigation
-* Bottom navigation: **Home · My Team · Transfers · Players · Fixtures · More**.
-  On narrow phones only the selected tab shows its label.
-* **More** gives access to Accounts, Chips, Leagues, Premier League table, Live
-  Gameweek, Statistics, History and Settings.
+* Bottom navigation: **Home · My Team · Transfers · Leagues · Fixtures · More**.
+  The selected tab sits in a highlighted square.
+* The **player database** opens from the search icon on Home and from More.
+* **More** gives access to Accounts, Chips, Player database, Premier League table,
+  Live Gameweek, Statistics, History and Settings.
 * **Exit confirmation**: pressing back on Home asks "هل تريد الخروج من التطبيق؟",
   with the buttons إلغاء and خروج. Back on another tab returns to Home, and back
   inside a nested page closes that page. You can turn this off in Settings, and the
@@ -21,10 +29,17 @@ and can be replayed from Settings. No ads are shown while it is open.
 
 ## Home dashboard
 * Manager avatar (initials), team name and the next deadline with a live countdown.
-* Overall rank, GW points (with the global average), GW rank and total points.
+* Header with your initials, name, team, a rank tier tag derived from your official
+  overall rank (for example "Elite manager" inside the top 10K) and your favourite
+  club's badge. Search opens the player database.
+* Deadline card with a live countdown and **Manage team**, followed by a tape strip
+  of shortcuts (deadline, squad, transfers, chips, live, points).
+* Overall rank with the latest rank movement, GW points (with the global average),
+  GW rank and total points.
 * Team value, money in the bank and free transfers (free transfers need sign-in,
   because FPL only exposes them to the owner).
-* Captain, vice-captain and active chip.
+* Captains & chips: captain and vice-captain cards with player photos, the active
+  chip and the chips you still have.
 * A points chart (your GW points against the global average) and the latest GW
   result.
 * Tap your name to switch between saved teams.
@@ -37,8 +52,11 @@ and can be replayed from Settings. No ads are shown while it is open.
 * Pitch view with each club's current kit (drawn shirts offline), names, GW points and prices, and a
   list view.
 * C/V markers, injury flags and bench order.
-* When signed in: change captain and vice-captain, substitute players (formation
-  rules are enforced), then **Save line-up**. The change is sent to FPL and
+* **Drag and drop:** long-press any player (for example on the bench) and drag them
+  onto another; valid targets light up while dragging and formation rules are
+  enforced. Tap-to-substitute still works too.
+* Rearranging works without signing in (for planning). Saving needs sign-in: change
+  captain and vice-captain, then **Save line-up**. The change is sent to FPL and
   confirmed by re-reading your team.
 
 ## Player profile
@@ -93,11 +111,14 @@ radar chart of normalised metrics, a head-to-head table, upcoming fixtures and a
 recent-points chart.
 
 ## Transfers
-* Pick a player to transfer out, then search, filter and sort replacements. The
-  position is locked, and players who would break the club limit or your budget are
-  flagged.
-* Live preview of the bank after transfers, free transfers, points cost and the
-  resulting squad.
+* Your **full 15-player squad on a pitch** (2 GK, 5 DEF, 5 MID, 3 FWD) with prices
+  (selling prices when signed in) and next opponents coloured by difficulty.
+* Tap a player to **replace** them, **remove** them (leaving an empty "+" slot to
+  fill later, with the money added to the bank), undo a transfer, or open their
+  profile. Replacements are searched, filtered and sorted with the position locked;
+  players who would break the club limit or your budget are flagged.
+* A summary bar with free transfers, points cost and bank, updated live. Incoming
+  players are marked **IN**.
 * Full validation: squad size, position counts, max 3 per club, budget, duplicates
   and unavailable players.
 * Wildcard and Free Hit can be played with the transfers when they are available.
@@ -154,8 +175,8 @@ Hit are played from Transfers.
 
 ## Settings
 * Theme: System Default (تلقائي حسب النظام), Light (فاتح) or Dark (داكن).
-* Accent colour: FPL Green, Emerald, Blue, Purple, Orange, Red or Teal. The choice is
-  saved and applied instantly.
+* Accent colour: FPL Green, Emerald, Blue (default), Purple, Orange, Red or Teal, each
+  with a matching highlight colour. The choice is saved and applied instantly.
 * Notifications: deadline reminders (30 min to 1 day before), kickoff alerts (with an
   option for your favourite club only) and a gameweek wrap-up. Permission is
   requested when you turn one on.

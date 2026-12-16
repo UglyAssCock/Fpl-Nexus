@@ -26,10 +26,16 @@ class TrendChart extends StatelessWidget {
     this.invertY = false,
     this.xLabel = 'GW',
     this.compactY = false,
+    this.labelColor,
+    this.gridColor,
+    this.showDots = false,
   });
 
   final List<ChartSeries> series;
   final double height;
+  final Color? labelColor;
+  final Color? gridColor;
+  final bool showDots;
 
   /// For ranks: lower is better, so draw best at the top.
   final bool invertY;
@@ -51,7 +57,9 @@ class TrendChart extends StatelessWidget {
     final minX = all.map((e) => e.$1).reduce(math.min);
     final maxX = all.map((e) => e.$1).reduce(math.max);
     double tr(double y) => invertY ? -y : y;
-    final labelStyle = TextStyle(fontSize: 10.5, color: c.muted, fontWeight: FontWeight.w600);
+    final labelStyle =
+        TextStyle(fontSize: 10.5, color: labelColor ?? c.muted, fontWeight: FontWeight.w700);
+    final grid = gridColor ?? c.muted.withValues(alpha: 0.18);
 
     return SizedBox(
       height: height,
@@ -63,7 +71,7 @@ class TrendChart extends StatelessWidget {
           maxY: invertY ? tr(math.max(1, minY - pad)) : maxY + pad,
           gridData: FlGridData(
             drawVerticalLine: false,
-            getDrawingHorizontalLine: (_) => FlLine(color: c.cardBorder, strokeWidth: 1),
+            getDrawingHorizontalLine: (_) => FlLine(color: grid, strokeWidth: 1),
           ),
           borderData: FlBorderData(show: false),
           titlesData: FlTitlesData(
@@ -98,14 +106,16 @@ class TrendChart extends StatelessWidget {
           ),
           lineTouchData: LineTouchData(
             touchTooltipData: LineTouchTooltipData(
-              getTooltipColor: (_) => Theme.of(context).colorScheme.inverseSurface,
+              getTooltipColor: (_) => c.ink,
+              tooltipBorder: BorderSide(color: c.highlight, width: 1.5),
+              tooltipBorderRadius: BorderRadius.circular(8),
               getTooltipItems: (spots) => spots.map((s) {
                 final ser = series[s.barIndex];
                 final y = invertY ? -s.y : s.y;
                 return LineTooltipItem(
                   '${ser.label} · $xLabel${s.x.toInt()}\n${compactY ? Fmt.number(y) : y.toStringAsFixed(0)}',
                   TextStyle(
-                    color: Theme.of(context).colorScheme.onInverseSurface,
+                    color: Colors.white,
                     fontWeight: FontWeight.w700,
                     fontSize: 12,
                   ),
@@ -121,9 +131,13 @@ class TrendChart extends StatelessWidget {
                 preventCurveOverShooting: true,
                 curveSmoothness: 0.25,
                 color: s.color,
-                barWidth: s.dashed ? 1.6 : 2.8,
+                barWidth: s.dashed ? 1.6 : 3.4,
                 dashArray: s.dashed ? [5, 4] : null,
-                dotData: const FlDotData(show: false),
+                dotData: FlDotData(
+                  show: showDots && !s.dashed,
+                  getDotPainter: (spot, _, _, _) => FlDotCirclePainter(
+                      radius: 3.2, color: s.color, strokeWidth: 1.6, strokeColor: c.ink),
+                ),
                 belowBarData: BarAreaData(
                   show: s.fill,
                   gradient: LinearGradient(

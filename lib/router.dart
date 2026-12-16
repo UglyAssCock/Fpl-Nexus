@@ -64,7 +64,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(path: '/transfers', builder: (c, s) => const TransfersScreen()),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(path: '/players', builder: (c, s) => const PlayersScreen()),
+            GoRoute(path: '/leagues', builder: (c, s) => const LeaguesScreen()),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(path: '/fixtures', builder: (c, s) => const FixturesScreen()),
@@ -97,9 +97,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           parentNavigatorKey: rootNavigatorKey,
           builder: (c, s) => const LeagueTableScreen()),
       GoRoute(
-          path: '/leagues',
+          path: '/players',
           parentNavigatorKey: rootNavigatorKey,
-          builder: (c, s) => const LeaguesScreen()),
+          builder: (c, s) => const PlayersScreen()),
       GoRoute(
         path: '/league/:id',
         parentNavigatorKey: rootNavigatorKey,
