@@ -20,6 +20,7 @@ import '../../ui/widgets/common.dart';
 import '../../ui/widgets/pitch.dart';
 import '../../ui/widgets/states.dart';
 import '../fixtures/fixtures_screen.dart';
+import '../players/player_gw_sheet.dart';
 
 /// Live gameweek. Wrapped in [ProtectedFlow]: no full-screen ads while the
 /// user follows live matches.
@@ -306,7 +307,23 @@ class _MyLiveTeam extends ConsumerWidget {
                   color: r.autoSubbedIn ? c.success : c.danger,
                 );
               },
-              onTap: (pick) => context.push('/player/${pick.element}'),
+              onTap: (pick) {
+                final r = rowsById[pick.element];
+                showPlayerGwSheet(
+                  context,
+                  bootstrap: bootstrap,
+                  playerId: pick.element,
+                  gw: gw,
+                  pick: PickContext(
+                    multiplier: r?.effectiveMultiplier ?? pick.multiplier,
+                    isCaptain: pick.isCaptain,
+                    isViceCaptain: pick.isViceCaptain,
+                    onBench: pick.isBench,
+                    autoSubbedIn: r?.autoSubbedIn ?? false,
+                    autoSubbedOut: r?.autoSubbedOut ?? false,
+                  ),
+                );
+              },
             )
           else
             _StatsTable(bootstrap: bootstrap, score: score, bonus: bonus),

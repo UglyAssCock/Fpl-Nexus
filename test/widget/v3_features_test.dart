@@ -253,5 +253,78 @@ void main() {
     await tester.tap(find.byKey(const Key('tab_cups')));
     await pumpData(tester);
     expect(tester.takeException(), isNull);
+    await tester.tap(find.byKey(const Key('nav_team')));
+    await pumpData(tester);
+    await tester.tap(find.byKey(const Key('tab_gw_points')));
+    await pumpData(tester);
+    await tester.ensureVisible(find.byKey(const Key('slot_411')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('slot_411')));
+    await pumpData(tester);
+    expect(find.byKey(const Key('player_gw_sheet')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  group('GW points', () {
+    testWidgets('My Team has a Points tab; tapping a player shows their GW breakdown', (tester) async {
+      await linked(tester);
+      await tester.tap(find.byKey(const Key('nav_team')));
+      await pumpData(tester);
+      expect(find.byKey(const Key('tab_pick_team')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('tab_gw_points')));
+      await pumpData(tester);
+
+      expect(find.byKey(const Key('gw_points_summary')), findsOneWidget);
+      expect(find.byKey(const Key('gw_points_title')), findsOneWidget);
+      // Official GW score from the picks endpoint and the bench points.
+      expect(find.text('72'), findsWidgets);
+      expect(find.text('15'), findsWidgets);
+      // Next is disabled on the latest gameweek; previous goes back one.
+      expect(tester.widget<IconButton>(find.byKey(const Key('gw_points_next'))).onPressed, isNull);
+
+      // Captain: 6 points doubled.
+      await tester.ensureVisible(find.byKey(const Key('slot_411')));
+      await settle(tester);
+      expect(find.text('12 pts'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('slot_411')));
+      await pumpData(tester);
+      expect(find.byKey(const Key('player_gw_sheet')), findsOneWidget);
+      expect(tester.widget<Text>(find.byKey(const Key('player_gw_points'))).data, '12');
+      expect(find.text('Captain ×2'), findsOneWidget);
+      expect(find.text('Goals scored'), findsOneWidget);
+      expect(find.byKey(const Key('player_gw_profile')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('player_gw_profile')));
+      await pumpData(tester);
+      expect(find.byKey(const Key('player_gw_sheet')), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('another manager: tapping a player opens the GW sheet, not the profile', (tester) async {
+      await linked(tester);
+      await go(tester, '/manager/1234567');
+      await tester.scrollUntilVisible(find.byKey(const Key('slot_166')), 300,
+          scrollable: find.byType(Scrollable).last);
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('slot_166')));
+      await pumpData(tester);
+      expect(find.byKey(const Key('player_gw_sheet')), findsOneWidget);
+      expect(tester.widget<Text>(find.byKey(const Key('player_gw_points'))).data, '20');
+      expect(find.text('Assists'), findsOneWidget);
+      expect(find.text('Player profile'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a bench player shows that they did not count', (tester) async {
+      await linked(tester);
+      await go(tester, '/manager/1234567');
+      await tester.scrollUntilVisible(find.byKey(const Key('slot_385')), 300,
+          scrollable: find.byType(Scrollable).last);
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('slot_385')));
+      await pumpData(tester);
+      expect(tester.widget<Text>(find.byKey(const Key('player_gw_points'))).data, '11');
+      expect(find.text('On the bench · not counted'), findsOneWidget);
+    });
   });
 }

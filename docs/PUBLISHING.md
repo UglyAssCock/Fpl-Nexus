@@ -2,7 +2,8 @@
 
 ## 1. Prepare the build
 1. Create your upload keystore and `android/key.properties` ([BUILD.md](BUILD.md#signing-your-upload-key)).
-2. Create your AdMob app and ad units ([ADMOB.md](ADMOB.md)).
+2. AdMob app and ad units are configured ([ADMOB.md](ADMOB.md)); publish `app-ads.txt`
+   and the privacy messages.
 3. Host the privacy policy (template: [privacy-policy.md](privacy-policy.md)) at a
    public URL.
 4. Bump `version:` in `pubspec.yaml` for every upload, e.g. `1.0.1+2`. The number
@@ -10,8 +11,7 @@
 5. Build:
    ```bash
    flutter build appbundle --release \
-     --dart-define-from-file=config/prod.json \
-     -PadmobAppId=ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY
+     --dart-define-from-file=config/prod.json
    ```
    Upload `build/app/outputs/bundle/release/app-release.aab`.
 

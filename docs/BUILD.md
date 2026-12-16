@@ -73,15 +73,16 @@ needed.
 ### Gradle property / environment variable
 | Name | Purpose | Default |
 |---|---|---|
-| `-PadmobAppId=` or env `ADMOB_APP_ID` | AdMob **App ID** (`ca-app-pub-…~…`) written into the manifest | Google's sample app ID |
+| `-PadmobAppId=` or env `ADMOB_APP_ID` | AdMob **App ID** (`ca-app-pub-…~…`) written into the release manifest | `ca-app-pub-7333057565331280~8499411191` (debug builds always use Google's sample app ID) |
 
 ### `--dart-define` values
 | Name | Purpose | Default |
 |---|---|---|
-| `ADMOB_BANNER_ID` | Banner ad unit (release only) | Google test unit |
-| `ADMOB_INTERSTITIAL_ID` | Interstitial ad unit (release only) | Google test unit |
-| `ADMOB_APP_OPEN_ID` | App-open ad unit (release only) | Google test unit |
-| `ADMOB_REWARDED_ID` | Rewarded ad unit (release only) | Google test unit |
+| `ADMOB_BANNER_ID` | Banner ad unit (release only) | this app's production unit ([ADMOB.md](ADMOB.md)) |
+| `ADMOB_INTERSTITIAL_ID` | Interstitial ad unit (release only) | this app's production unit ([ADMOB.md](ADMOB.md)) |
+| `ADMOB_APP_OPEN_ID` | App-open ad unit (release only) | this app's production unit ([ADMOB.md](ADMOB.md)) |
+| `ADMOB_REWARDED_ID` | Rewarded ad unit (release only) | this app's production unit ([ADMOB.md](ADMOB.md)) |
+| `ADMOB_TEST_ADS` | `true` makes a release build request Google test units only; use it for every APK installed for testing | `false` |
 | `ADS_ENABLED` | `false` disables all ads | `true` |
 | `PLAY_STORE_URL` | Store listing URL for "Rate the app" | `https://play.google.com/store/apps/details?id=<package>` |
 | `APP_PACKAGE_NAME` | Package used for the store link | `com.nexusxi.fantasy` |
@@ -92,18 +93,13 @@ needed.
 The easiest approach is a git-ignored `config/prod.json`:
 ```json
 {
-  "ADMOB_BANNER_ID": "ca-app-pub-XXXXXXXXXXXXXXXX/1111111111",
-  "ADMOB_INTERSTITIAL_ID": "ca-app-pub-XXXXXXXXXXXXXXXX/2222222222",
-  "ADMOB_APP_OPEN_ID": "ca-app-pub-XXXXXXXXXXXXXXXX/3333333333",
-  "ADMOB_REWARDED_ID": "ca-app-pub-XXXXXXXXXXXXXXXX/4444444444",
   "PRIVACY_POLICY_URL": "https://example.com/nexus-xi/privacy",
   "SUPPORT_EMAIL": "support@example.com"
 }
 ```
 ```bash
 flutter build appbundle --release \
-  --dart-define-from-file=config/prod.json \
-  -PadmobAppId=ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY
+  --dart-define-from-file=config/prod.json
 ```
 `config/` is already in `.gitignore`.
 

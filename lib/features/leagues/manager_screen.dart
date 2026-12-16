@@ -9,8 +9,8 @@ import '../../state/data_providers.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/charts.dart';
 import '../../ui/widgets/common.dart';
-import '../../ui/widgets/pitch.dart';
 import '../../ui/widgets/states.dart';
+import '../team/gw_points.dart';
 
 /// Public profile of any manager (league members etc.).
 class ManagerScreen extends ConsumerWidget {
@@ -47,7 +47,6 @@ class _Body extends ConsumerWidget {
     final c = AppColors.of(context);
     final history = ref.watch(historyProvider(entry.id));
     final gw = bootstrap.currentGw;
-    final picks = gw == null ? null : ref.watch(picksProvider((entry: entry.id, gw: gw)));
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xxl),
@@ -135,25 +134,10 @@ class _Body extends ConsumerWidget {
                   ],
                 ]),
         ),
-        if (picks != null)
-          picks.when(
-            loading: () => const SizedBox.shrink(),
-            error: (_, _) => const SizedBox.shrink(),
-            data: (p) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              SectionHeader('Team · ${bootstrap.eventById(gw!)?.name ?? 'GW$gw'}',
-                  subtitle: p.data.activeChip == null ? null : '${Fmt.chipName(p.data.activeChip)} played'),
-              PitchView(
-                bootstrap: bootstrap,
-                picks: p.data.picks,
-                label: (pick, player) => (
-                  top: '',
-                  bottom: '${(player?.eventPoints ?? 0) * (pick.multiplier == 0 ? 1 : pick.multiplier)} pts',
-                  bottomColor: null,
-                ),
-                onTap: (pick) => context.push('/player/${pick.element}'),
-              ),
-            ]),
-          ),
+        if (gw != null) ...[
+          const SectionHeader('Team & points'),
+          GwPointsView(bootstrap: bootstrap, entryId: entry.id, initialGw: gw),
+        ],
         if (entry.classicLeagues.where((l) => l.isPrivate).isNotEmpty) ...[
           const SectionHeader('Invitational leagues'),
           AppCard(

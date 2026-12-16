@@ -208,12 +208,19 @@ void main() {
           .where((p) => p.isBench && b.player(p.element)?.positionId != 1)
           .first
           .element;
-      final target = LineupEditor(b).validSwaps(picks, benchOutfield).first;
+      await tester.ensureVisible(find.byKey(const Key('pitch_bench')));
+      await settle(tester);
+      // Drop onto the valid starter closest to the bench (fully on screen).
+      final starters = {for (final p in picks.where((p) => p.isStarter)) p.element};
+      final target = (LineupEditor(b).validSwaps(picks, benchOutfield).where(starters.contains).toList()
+            ..sort((x, y) => tester
+                .getCenter(find.byKey(ValueKey('drag_$y')))
+                .dy
+                .compareTo(tester.getCenter(find.byKey(ValueKey('drag_$x'))).dy)))
+          .first;
 
       final from = find.byKey(ValueKey('drag_$benchOutfield'));
       final to = find.byKey(ValueKey('drag_$target'));
-      await tester.ensureVisible(find.byKey(const Key('pitch_bench')));
-      await settle(tester);
       final gesture = await tester.startGesture(tester.getCenter(from));
       await tester.pump(const Duration(milliseconds: 400));
       await gesture.moveTo(tester.getCenter(to));
@@ -228,7 +235,8 @@ void main() {
       expect(find.descendant(of: bench, matching: find.byKey(ValueKey('slot_$target'))),
           findsOneWidget);
       // Saving needs a signed-in session.
-      await tester.scrollUntilVisible(find.byKey(const Key('save_lineup')), 200);
+      await tester.scrollUntilVisible(find.byKey(const Key('save_lineup')), 200,
+          scrollable: find.descendant(of: find.byKey(const Key('my_team_pick')), matching: find.byType(Scrollable)).first);
       expect(find.text('Sign in to save'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

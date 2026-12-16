@@ -58,6 +58,14 @@ and can be replayed from Settings. No ads are shown while it is open.
 * Rearranging works without signing in (for planning). Saving needs sign-in: change
   captain and vice-captain, then **Save line-up**. The change is sent to FPL and
   confirmed by re-reading your team.
+* **Pick Team | Points** tabs. *Points* shows any past gameweek (arrows or tap the
+  title to jump): your team on the pitch with each player's points (captain
+  multiplied), points, average, highest, GW rank, transfers and hits, bench points,
+  chip played and automatic substitutions.
+* Tap a player in *Points* (or in another manager's team, or in Live) to see how they
+  scored that gameweek: the official per-fixture breakdown (minutes, goals, assists,
+  clean sheet, bonus, defensive contribution…), BPS, xG and xA, captaincy and
+  auto-sub notes, and a **Player profile** button.
 
 ## Player profile
 * Official stats: total points, price, ownership, form, points per game, minutes,
@@ -173,7 +181,8 @@ recent-points chart.
 * Paginated standings with infinite scroll, H2H matches by gameweek, and local
   filtering by name.
 * Open any league by ID or pasted URL (FPL has no public league-name search).
-* Manager profiles: season summary, history chart and current squad.
+* Manager profiles: season summary, history chart, and their team and points for
+  any gameweek (tap a player for that gameweek's breakdown).
 
 ## Gameweek summary
 Any finished or current gameweek: highest points (tap for that team), average,

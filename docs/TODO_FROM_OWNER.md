@@ -1,13 +1,13 @@
 # What only you can provide
 
 The app is complete and builds without any of these items. It runs with safe
-defaults (Google test ads, debug signing) until you provide them.
+defaults (test ads in debug and testing builds, debug signing) until you provide them.
 
 | # | Item | Why | Where it goes |
 |---|---|---|---|
 | 1 | **Upload keystore** (`.jks`) + store password, key alias, key password | Sign release builds for Google Play | `android/key.properties` (git-ignored) or `NEXUS_KEYSTORE_*` env vars ([BUILD.md](BUILD.md#signing-your-upload-key)) |
-| 2 | **AdMob App ID** (`ca-app-pub-…~…`) | Manifest `APPLICATION_ID` | `-PadmobAppId=…` or env `ADMOB_APP_ID` |
-| 3 | **AdMob ad unit IDs**: banner, interstitial, app open, rewarded | Production ads (release builds only) | `--dart-define` / `config/prod.json` ([ADMOB.md](ADMOB.md)) |
+| 2 | ~~AdMob App ID~~ | Done: `ca-app-pub-7333057565331280~8499411191` is the release default | — |
+| 3 | ~~AdMob ad unit IDs~~ | Done: all four units are the release defaults; publish `app-ads.txt` ([ADMOB.md](ADMOB.md)) | Your website |
 | 4 | **AdMob privacy messages** (GDPR, US states) | Consent form shown by UMP | AdMob console → Privacy & messaging |
 | 5 | **Privacy policy URL** | Required by Play and AdMob | Host `docs/privacy-policy.md` (fill in the placeholders), then `--dart-define=PRIVACY_POLICY_URL=…` |
 | 6 | **Support email** (optional) | Shown in About / Legal | `--dart-define=SUPPORT_EMAIL=…` |

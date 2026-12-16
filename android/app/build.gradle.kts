@@ -25,12 +25,15 @@ fun signingValue(key: String, env: String): String? =
 val releaseStoreFile = signingValue("storeFile", "NEXUS_KEYSTORE_PATH")
 val hasReleaseSigning = releaseStoreFile != null && file(releaseStoreFile).exists()
 
-// AdMob application ID. Defaults to Google's official sample app ID so debug
-// builds never request production ads. Override for release with
+// AdMob application IDs. Debug builds use Google's official sample app ID;
+// release builds use this app's AdMob app. Override the release value with
 //   -PadmobAppId=ca-app-pub-XXXXXXXX~YYYYYYYY  or env ADMOB_APP_ID.
+// (Unit IDs are chosen in lib/core/config/ad_config.dart; testing APKs are
+// built with --dart-define=ADMOB_TEST_ADS=true so they only request test ads.)
+val admobSampleAppId = "ca-app-pub-3940256099942544~3347511713"
 val admobAppId: String = (project.findProperty("admobAppId") as String?)?.takeIf { it.isNotBlank() }
     ?: System.getenv("ADMOB_APP_ID")?.takeIf { it.isNotBlank() }
-    ?: "ca-app-pub-3940256099942544~3347511713"
+    ?: "ca-app-pub-7333057565331280~8499411191"
 
 android {
     namespace = "com.nexusxi.fantasy"
@@ -49,7 +52,7 @@ android {
         targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        manifestPlaceholders["admobAppId"] = admobAppId
+        manifestPlaceholders["admobAppId"] = admobSampleAppId
     }
 
     signingConfigs {
@@ -65,6 +68,7 @@ android {
 
     buildTypes {
         release {
+            manifestPlaceholders["admobAppId"] = admobAppId
             // Without a configured keystore the release build falls back to
             // the debug key so it can still be installed for testing. Such a
             // build cannot be uploaded to Google Play.

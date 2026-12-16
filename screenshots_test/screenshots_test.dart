@@ -285,4 +285,15 @@ void main() {
     await push(t, '/manager/1234567');
     await shot(t, '29_manager');
   });
+  testWidgets('30 my team points', (t) async {
+    await boot(t);
+    await go(t, '/team');
+    await t.tap(find.byKey(const Key('tab_gw_points')));
+    await settle(t, 4);
+    await shot(t, '30a_my_team_points');
+    await t.ensureVisible(find.byKey(const Key('slot_411')));
+    await settle(t, 4);
+    await t.tap(find.byKey(const Key('slot_411')));
+    await shot(t, '30b_player_gw_sheet');
+  });
 }

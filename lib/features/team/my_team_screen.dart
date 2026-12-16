@@ -18,6 +18,7 @@ import '../../ui/widgets/common.dart';
 import '../../ui/widgets/pitch.dart';
 import '../../ui/widgets/player_tile.dart';
 import '../../ui/widgets/states.dart';
+import 'gw_points.dart';
 
 class MyTeamScreen extends ConsumerWidget {
   const MyTeamScreen({super.key});
@@ -40,43 +41,72 @@ class MyTeamScreen extends ConsumerWidget {
     final boot = ref.watch(bootstrapProvider);
     final squad = ref.watch(mySquadProvider);
     final fixtures = ref.watch(fixturesProvider).value?.data ?? const <Fixture>[];
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Team'),
-        actions: [
-          IconButton(
-            tooltip: 'Transfers',
-            onPressed: () => context.go('/transfers'),
-            icon: const Icon(Icons.swap_horiz_rounded),
-          ),
-          IconButton(
-            tooltip: 'Chips',
-            onPressed: () => context.push('/chips'),
-            icon: const Icon(Icons.bolt_rounded),
-          ),
-        ],
-      ),
-      body: AsyncView(
-        value: boot,
-        onRetry: () => ref.invalidate(bootstrapProvider),
-        data: (b) => AsyncView(
-          value: squad,
-          onRetry: () => Refresh.squad(ref),
-          data: (s) => s == null
-              ? const EmptyView(
-                  icon: Icons.hourglass_empty_rounded,
-                  title: 'No squad yet',
-                  message: 'Your squad appears here once the first gameweek deadline has passed.')
-              : RefreshIndicator(
-                  onRefresh: () => Refresh.squad(ref),
-                  child: _SquadEditor(
-                    key: ValueKey('${s.event}-${s.fetchedAt.millisecondsSinceEpoch}'),
-                    bootstrap: b.data,
-                    squad: s,
-                    fixtures: fixtures,
-                    signedIn: session.signedIn,
-                  ),
+    final pickTeam = AsyncView(
+      value: boot,
+      onRetry: () => ref.invalidate(bootstrapProvider),
+      data: (b) => AsyncView(
+        value: squad,
+        onRetry: () => Refresh.squad(ref),
+        data: (s) => s == null
+            ? const EmptyView(
+                icon: Icons.hourglass_empty_rounded,
+                title: 'No squad yet',
+                message: 'Your squad appears here once the first gameweek deadline has passed.')
+            : RefreshIndicator(
+                onRefresh: () => Refresh.squad(ref),
+                child: _SquadEditor(
+                  key: ValueKey('${s.event}-${s.fetchedAt.millisecondsSinceEpoch}'),
+                  bootstrap: b.data,
+                  squad: s,
+                  fixtures: fixtures,
+                  signedIn: session.signedIn,
                 ),
+              ),
+      ),
+    );
+    final points = AsyncView(
+      value: boot,
+      onRetry: () => ref.invalidate(bootstrapProvider),
+      data: (b) => RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(historyProvider(session.managerId!));
+          ref.invalidate(picksProvider);
+          ref.invalidate(liveProvider);
+        },
+        child: ListView(
+          key: const Key('my_team_points'),
+          padding: const EdgeInsets.fromLTRB(Gap.page, Gap.m, Gap.page, Gap.xxl),
+          children: [
+            GwPointsView(bootstrap: b.data, entryId: session.managerId!, initialGw: b.data.currentGw),
+          ],
+        ),
+      ),
+    );
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('My Team'),
+          actions: [
+            IconButton(
+              tooltip: 'Transfers',
+              onPressed: () => context.go('/transfers'),
+              icon: const Icon(Icons.swap_horiz_rounded),
+            ),
+            IconButton(
+              tooltip: 'Chips',
+              onPressed: () => context.push('/chips'),
+              icon: const Icon(Icons.bolt_rounded),
+            ),
+          ],
+          bottom: const TabBar(tabs: [
+            Tab(key: Key('tab_pick_team'), text: 'Pick Team'),
+            Tab(key: Key('tab_gw_points'), text: 'Points'),
+          ]),
+        ),
+        body: TabBarView(
+          physics: const NeverScrollableScrollPhysics(),
+          children: [pickTeam, points],
         ),
       ),
     );
@@ -287,7 +317,8 @@ class _SquadEditorState extends ConsumerState<_SquadEditor> {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xxl),
+      key: const Key('my_team_pick'),
+      padding: const EdgeInsets.fromLTRB(Gap.page, Gap.m, Gap.page, Gap.xxl),
       children: [
         if (s.offline) OfflineBanner(fetchedAt: s.fetchedAt),
         AppCard(

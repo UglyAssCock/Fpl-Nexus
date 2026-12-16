@@ -18,6 +18,13 @@ void main() {
     }
   });
 
+  test('production units belong to this app\'s AdMob account', () {
+    for (final id in [AdConfig.prodBanner, AdConfig.prodInterstitial, AdConfig.prodAppOpen, AdConfig.prodRewarded]) {
+      expect(id, startsWith('ca-app-pub-7333057565331280/'));
+    }
+    expect({AdConfig.prodBanner, AdConfig.prodInterstitial, AdConfig.prodAppOpen, AdConfig.prodRewarded}, hasLength(4));
+  });
+
   test('no interstitial right after launch (session grace)', () {
     expect(ads.canShowInterstitialNow(), isFalse);
     now = now.add(AdConfig.sessionGrace + const Duration(seconds: 1));

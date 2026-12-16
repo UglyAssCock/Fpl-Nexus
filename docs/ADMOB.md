@@ -8,10 +8,33 @@ All ad logic lives in `lib/ads/`:
   confirmation.
 * `lib/core/config/ad_config.dart` holds the IDs and caps.
 
-## Test IDs during development
-Debug and profile builds **always** use Google's official test ad units, whatever is
-configured. Release builds use your production units only when you pass them; any
-unit you leave unset stays on the test ID.
+## This app's AdMob IDs (configured)
+
+| Format | Production unit |
+|---|---|
+| App ID (manifest, release) | `ca-app-pub-7333057565331280~8499411191` |
+| Banner (adaptive) | `ca-app-pub-7333057565331280/1139795926` |
+| Interstitial | `ca-app-pub-7333057565331280/5927062050` |
+| App open | `ca-app-pub-7333057565331280/6008979226` |
+| Rewarded | `ca-app-pub-7333057565331280/2261305908` |
+
+These are the defaults in `lib/core/config/ad_config.dart` and
+`android/app/build.gradle.kts`. Unit IDs are not secrets (they ship inside every APK).
+
+## Which ads a build requests
+
+| Build | App ID | Ad units |
+|---|---|---|
+| `flutter run` / debug / profile | Google sample | Google **test** units, always |
+| Release with `--dart-define=ADMOB_TEST_ADS=true` | Production | Google **test** units |
+| Release (store build) | Production | **Production** units |
+
+Use `ADMOB_TEST_ADS=true` for every release APK you install to test. Only the
+AAB uploaded to Play is built without it. Never click ads in a build that shows
+production ads: add your phone as a **test device** in AdMob (Settings → Test devices)
+before installing a store build.
+
+Google's test units:
 
 | Format | Test unit |
 |---|---|
@@ -19,27 +42,29 @@ unit you leave unset stays on the test ID.
 | Interstitial | `ca-app-pub-3940256099942544/1033173712` |
 | App open | `ca-app-pub-3940256099942544/9257395921` |
 | Rewarded | `ca-app-pub-3940256099942544/5224354917` |
-| App ID (manifest) | `ca-app-pub-3940256099942544~3347511713` |
+| App ID (manifest, debug) | `ca-app-pub-3940256099942544~3347511713` |
 
-## Adding your production IDs
-1. In AdMob, create an Android app, then create **Banner**, **Interstitial**,
-   **App open** and **Rewarded** ad units.
-2. Build with them (see [BUILD.md](BUILD.md)):
-   ```bash
-   flutter build appbundle --release \
-     -PadmobAppId=ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY \
-     --dart-define=ADMOB_BANNER_ID=ca-app-pub-XXXXXXXXXXXXXXXX/1111111111 \
-     --dart-define=ADMOB_INTERSTITIAL_ID=ca-app-pub-XXXXXXXXXXXXXXXX/2222222222 \
-     --dart-define=ADMOB_APP_OPEN_ID=ca-app-pub-XXXXXXXXXXXXXXXX/3333333333 \
-     --dart-define=ADMOB_REWARDED_ID=ca-app-pub-XXXXXXXXXXXXXXXX/4444444444
+## Builds
+```bash
+# Testing APKs (test ads only)
+flutter build apk --release --dart-define=ADMOB_TEST_ADS=true
+# Store bundle (production ads)
+flutter build appbundle --release
+```
+Any unit can still be overridden with `--dart-define=ADMOB_BANNER_ID=…` (and
+`ADMOB_INTERSTITIAL_ID`, `ADMOB_APP_OPEN_ID`, `ADMOB_REWARDED_ID`), and the App ID with
+`-PadmobAppId=…` or env `ADMOB_APP_ID`. The App ID and the units must belong to the
+same AdMob app.
+
+## Still to do in the AdMob console
+1. Publish `app-ads.txt` at the root of the developer website listed in Play Console:
    ```
-   The App ID and the unit IDs must belong to the same AdMob app.
-3. To test a release build on your own phone without risking invalid clicks, add the
-   device as a **test device** in AdMob (Settings → Test devices).
-4. Publish an `app-ads.txt` file on the developer website listed in Play Console.
-5. In AdMob → Privacy & messaging, create a **GDPR** message, and a **US state
+   google.com, pub-7333057565331280, DIRECT, f08c47fec0942fa0
+   ```
+2. In AdMob → Privacy & messaging, create a **GDPR** message, and a **US state
    regulations** message if you need it. The app shows it through Google's User
    Messaging Platform before any ad request.
+3. Link the AdMob app to the Play listing once the app is published.
 
 To ship without ads, use `--dart-define=ADS_ENABLED=false`.
 
