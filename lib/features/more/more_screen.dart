@@ -1,0 +1,103 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/config/app_config.dart';
+import '../../state/data_providers.dart';
+import '../../state/session.dart';
+import '../../ui/theme/app_theme.dart';
+import '../../ui/widgets/brand.dart';
+import '../../ui/widgets/common.dart';
+
+class MoreScreen extends ConsumerWidget {
+  const MoreScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(sessionProvider);
+    final entry = ref.watch(myEntryProvider).value?.data;
+    final c = AppColors.of(context);
+    final scheme = Theme.of(context).colorScheme;
+
+    Widget tile(String key, IconData icon, String title, String subtitle, String route,
+            {Color? tint}) =>
+        AppCard(
+          key: Key('more_$key'),
+          padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.m),
+          onTap: () => context.push(route),
+          child: Row(children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: (tint ?? scheme.primary).withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(Gap.radiusS),
+              ),
+              child: Icon(icon, color: tint ?? scheme.primary),
+            ),
+            const SizedBox(width: Gap.m),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                const SizedBox(height: 2),
+                Text(subtitle, style: TextStyle(color: c.muted, fontSize: 12.5)),
+              ]),
+            ),
+            Icon(Icons.chevron_right_rounded, color: c.muted),
+          ]),
+        );
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('More')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xxl),
+        children: [
+          AppCard(
+            onTap: () => context.push('/connect'),
+            child: Row(children: [
+              const BrandMark(size: 44),
+              const SizedBox(width: Gap.m),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(
+                    entry?.teamName ?? (session.hasManager ? 'Manager ${session.managerId}' : 'Not connected'),
+                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    switch (session.mode) {
+                      SessionMode.signedIn => 'Signed in · full access',
+                      SessionMode.manager => 'Manager ID linked · read-only',
+                      SessionMode.none => 'Tap to link your FPL team',
+                    },
+                    style: TextStyle(color: c.muted, fontSize: 12.5),
+                  ),
+                ]),
+              ),
+              Icon(Icons.chevron_right_rounded, color: c.muted),
+            ]),
+          ),
+          const SectionHeader('Manage'),
+          tile('transfers', Icons.swap_horiz_rounded, 'Transfers', 'Plan, validate and confirm moves', '/transfers'),
+          const SizedBox(height: Gap.s),
+          tile('chips', Icons.bolt_rounded, 'Chips', 'Availability and activation', '/chips'),
+          const SizedBox(height: Gap.s),
+          tile('leagues', Icons.emoji_events_outlined, 'Leagues', 'Classic and head-to-head standings', '/leagues'),
+          const SectionHeader('Analyse'),
+          tile('live', Icons.sensors_rounded, 'Live Gameweek', 'Provisional points as matches play', '/live',
+              tint: c.danger),
+          const SizedBox(height: Gap.s),
+          tile('stats', Icons.insights_rounded, 'Statistics', 'Leaders, value, transfers and teams', '/stats'),
+          const SizedBox(height: Gap.s),
+          tile('history', Icons.timeline_rounded, 'History', 'Seasons, ranks and past transfers', '/history'),
+          const SectionHeader('App'),
+          tile('settings', Icons.settings_rounded, 'Settings', 'Theme, notifications, data and account', '/settings',
+              tint: c.muted),
+          const SizedBox(height: Gap.xl),
+          Text(AppConfig.disclaimer,
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 11.5, color: c.muted)),
+        ],
+      ),
+    );
+  }
+}

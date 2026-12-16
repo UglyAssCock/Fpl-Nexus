@@ -1,0 +1,141 @@
+# Features
+
+**Official** means the value is shown exactly as FPL returns it. Values marked
+**calc** are derived by the app from official data and are never presented as
+official FPL statistics.
+
+## Navigation
+* Bottom navigation: **Home · My Team · Players · Fixtures · More**.
+* **More** gives access to Transfers, Chips, Leagues, Live Gameweek, Statistics,
+  History and Settings.
+* **Exit confirmation**: pressing back on Home asks "هل تريد الخروج من التطبيق؟",
+  with the buttons إلغاء and خروج. Back on another tab returns to Home, and back
+  inside a nested page closes that page. You can turn this off in Settings, and the
+  choice is saved.
+
+## Onboarding
+Six pages: Welcome, Dashboard, Team & Transfers, Analyse, Live and Connect. They have
+Skip, Next, Back and Get Started buttons and page indicators. Onboarding is shown once
+and can be replayed from Settings. No ads are shown while it is open.
+
+## Home dashboard
+* Manager avatar (initials), team name and the next deadline with a live countdown.
+* Overall rank, GW points (with the global average), GW rank and total points.
+* Team value, money in the bank and free transfers (free transfers need sign-in,
+  because FPL only exposes them to the owner).
+* Captain, vice-captain and active chip.
+* A points chart (your GW points against the global average) and the latest GW
+  result.
+* Quick access to My Team, Transfers, Fixtures, Points (live), Leagues and
+  Statistics.
+* A gameweek overview (average, highest score, transfers made, most captained, most selected)
+  that also works without an account.
+
+## My Team
+* Pitch view with generic club-coloured shirts, names, GW points and prices, and a
+  list view.
+* C/V markers, injury flags and bench order.
+* When signed in: change captain and vice-captain, substitute players (formation
+  rules are enforced), then **Save line-up**. The change is sent to FPL and
+  confirmed by re-reading your team.
+
+## Player profile
+* Official stats: total points, price, ownership, form, points per game, minutes,
+  starts, goals, assists, clean sheets, xG, xA, xGI, bonus, BPS, ICT and defensive
+  contributions.
+* Calculated metrics (marked **calc**): points per £1m, points per 90, xGI per 90,
+  G+A vs xGI and minutes per start.
+* Upcoming fixtures with difficulty, recent GW-by-GW performances with a chart, and
+  past seasons.
+
+## Players database
+Search that ignores case and accents, and filters for position, club, price range,
+availability and minimum minutes. More than 15 sort options are available, with
+calculated ones marked. Long-press players to compare them.
+
+## Player comparison
+Up to 3 players side by side, or 5 with an optional rewarded unlock. Includes a
+radar chart of normalised metrics, a head-to-head table, upcoming fixtures and a
+recent-points chart.
+
+## Transfers
+* Pick a player to transfer out, then search, filter and sort replacements. The
+  position is locked, and players who would break the club limit or your budget are
+  flagged.
+* Live preview of the bank after transfers, free transfers, points cost and the
+  resulting squad.
+* Full validation: squad size, position counts, max 3 per club, budget, duplicates
+  and unavailable players.
+* Wildcard and Free Hit can be played with the transfers when they are available.
+* **Execution (signed in):** a confirmation sheet, then the request is sent to FPL.
+  The app re-reads your team and only says "confirmed" when the new players are
+  there. If FPL rejects the request, its exact message is shown and the app states
+  that nothing was changed.
+* **Planner mode (not signed in):** you can plan with official prices, and assumed
+  values are clearly labelled.
+
+## Fixtures
+* All fixtures grouped by gameweek, with scores, live state and match details
+  (goals, assists, cards and bonus from official stats).
+* A fixture-difficulty matrix over 3, 6 or 8 gameweeks, sorted by easiest run, with
+  blank and double gameweeks marked.
+* Per-club fixtures and results.
+
+## Live gameweek
+* Provisional points per player from the official live feed, each player's playing
+  status, and the captain multiplier with vice-captain fallback.
+* Projected bonus from live BPS (calc), using FPL's tie rules, until the official
+  bonus is added.
+* Estimated auto-subs (calc) until FPL processes the real ones.
+* Top performers and all matches.
+* Auto-refresh only while matches are in play, at an interval you choose.
+* Live rank estimates are **not** shown, because they cannot be computed reliably
+  from public data.
+
+## Leagues
+* Your classic and head-to-head leagues with rank and rank change.
+* Paginated standings with infinite scroll, H2H matches by gameweek, and local
+  filtering by name.
+* Open any league by ID or pasted URL (FPL has no public league-name search).
+* Manager profiles: season summary, history chart and current squad.
+
+## History
+Your current season gameweek by gameweek (points, rank, bank, value, transfers,
+hits, bench points), a rank progression chart, best and worst gameweeks, chips used,
+the full transfer history, and past seasons.
+
+## Chips
+The status of every chip: available, active, played (with gameweek) or unavailable.
+When signed in, the official status from FPL is used. Bench Boost and Triple Captain
+can be activated with a confirmation that is verified afterwards. Wildcard and Free
+Hit are played from Transfers.
+
+## Statistics
+* Leaders: top scorers and the best player per position.
+* Value & form: points per million (calc), form and points per 90.
+* Transfers: most transferred in and out this GW, and most owned.
+* Teams: a table computed from finished fixtures (calc), with goals for and against.
+* Insights (optional rewarded unlock): differentials, xGI over- and
+  under-performers, and value efficiency.
+
+## Settings
+* Theme: System Default (تلقائي حسب النظام), Light (فاتح) or Dark (داكن).
+* Accent colour: FPL Green, Emerald, Blue, Purple, Orange, Red or Teal. The choice is
+  saved and applied instantly.
+* Notifications: deadline reminders (30 min to 1 day before), kickoff alerts (with an
+  option for your favourite club only) and a gameweek wrap-up. Permission is
+  requested when you turn one on.
+* Refresh: refresh on launch, auto-refresh live scores at an interval you choose, and
+  data saver.
+* Clear cache (shows its size), account info, log out and disconnect team.
+* Exit confirmation toggle, replay the introduction, ad privacy choices (when consent
+  applies).
+* "تقييم التطبيق · Rate the app" opens the Play Store listing, falling back to the web
+  page.
+* About, privacy policy, terms, open-source licences and version.
+
+## Offline and errors
+Every screen has skeleton, empty and error states with retry. Cached data is used
+when offline, with an "Offline · updated X ago" badge. The app also detects FPL's
+"game is being updated" maintenance window and rate limiting, which it retries with
+back-off.
