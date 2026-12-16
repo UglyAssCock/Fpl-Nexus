@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/config/app_config.dart';
 import '../core/storage/settings_store.dart';
 import '../ui/theme/app_theme.dart';
 import 'core_providers.dart';
@@ -21,7 +22,7 @@ class AppSettings {
     this.liveRefreshSeconds = 60,
     this.refreshOnLaunch = true,
     this.dataSaver = false,
-    this.officialImages = true,
+    this.officialImages = AppConfig.officialImagesDefault,
   });
 
   final ThemeMode themeMode;

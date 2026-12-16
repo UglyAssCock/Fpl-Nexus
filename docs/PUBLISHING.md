@@ -50,10 +50,18 @@
    * Advertising ID: declare use for advertising (the app includes
      `com.google.android.gms.permission.AD_ID`).
    * News app: No. Government app: No.
-5. **Intellectual property.** The app uses names only to describe data, with no
-   official logos, kits or photos. The disclaimer is shown in the app, in About and
-   in the listing. Do not use "Fantasy Premier League" or "FPL" as the app's name;
-   descriptive use in the listing text is safer.
+5. **Intellectual property.** By default the app shows club badges, current kits
+   and player photos, loaded at run time from the same official image servers the
+   FPL website uses (nothing is bundled in the APK). These images belong to the
+   Premier League, the clubs and their photographers, and Google Play can remove
+   apps for unlicensed use of trademarks or copyrighted images, even when a
+   disclaimer is shown. Before publishing, either get permission, or build with
+   `--dart-define=OFFICIAL_IMAGES=false` so the drawn badges and shirts are the
+   default (users can still turn the images on in Settings). Do **not** put
+   official logos, kits or photos in the store listing or screenshots. The
+   disclaimer is shown in the app, in About and in the listing. Do not use
+   "Fantasy Premier League" or "FPL" as the app's name; descriptive use in the
+   listing text is safer.
 6. **Testing tracks.** New personal developer accounts must run a **closed test with
    at least 12 testers for 14 days** before production access. Upload the AAB to
    Internal testing first, then Closed testing.

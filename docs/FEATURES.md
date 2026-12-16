@@ -5,9 +5,10 @@
 official FPL statistics.
 
 ## Navigation
-* Bottom navigation: **Home · My Team · Players · Fixtures · More**.
-* **More** gives access to Transfers, Chips, Leagues, Live Gameweek, Statistics,
-  History and Settings.
+* Bottom navigation: **Home · My Team · Transfers · Players · Fixtures · More**.
+  On narrow phones only the selected tab shows its label.
+* **More** gives access to Accounts, Chips, Leagues, Premier League table, Live
+  Gameweek, Statistics, History and Settings.
 * **Exit confirmation**: pressing back on Home asks "هل تريد الخروج من التطبيق؟",
   with the buttons إلغاء and خروج. Back on another tab returns to Home, and back
   inside a nested page closes that page. You can turn this off in Settings, and the
@@ -26,13 +27,14 @@ and can be replayed from Settings. No ads are shown while it is open.
 * Captain, vice-captain and active chip.
 * A points chart (your GW points against the global average) and the latest GW
   result.
-* Quick access to My Team, Transfers, Fixtures, Points (live), Leagues and
-  Statistics.
+* Tap your name to switch between saved teams.
+* Quick access to Transfers, the Premier League table, Chips, Points (live),
+  Leagues and Statistics.
 * A gameweek overview (average, highest score, transfers made, most captained, most selected)
   that also works without an account.
 
 ## My Team
-* Pitch view with generic club-coloured shirts, names, GW points and prices, and a
+* Pitch view with each club's current kit (drawn shirts offline), names, GW points and prices, and a
   list view.
 * C/V markers, injury flags and bench order.
 * When signed in: change captain and vice-captain, substitute players (formation
@@ -45,8 +47,40 @@ and can be replayed from Settings. No ads are shown while it is open.
   contributions.
 * Calculated metrics (marked **calc**): points per £1m, points per 90, xGI per 90,
   G+A vs xGI and minutes per start.
-* Upcoming fixtures with difficulty, recent GW-by-GW performances with a chart, and
-  past seasons.
+* Player photo and club badge in the header.
+* **Tap any stat** to see where the player ranks among everyone in the same
+  position, with the top 10 (each opens its own profile).
+* **Performance explorer:** choose a metric (points, minutes, BPS, xG, xA, xGI,
+  ICT, defensive contributions, price, owners, net transfers) and a range (last 5,
+  last 10, season). Shows total, average and best, with an average line. Tap a bar
+  for that gameweek's full official breakdown.
+* **Upcoming fixtures:** tap one for an opponent preview: league position, points,
+  goals and form (calc), and their top FPL players.
+* Recent performances table (tap a row for the breakdown) and past seasons.
+
+## Premier League table
+In **Fixtures → Table**, **More** and the Home shortcuts. Overall, home and away
+views; Champions League and relegation zones; a dot for clubs playing now; and a
+tap-to-expand panel per club with goals, clean sheets, the latest five results,
+the next five fixtures with difficulty and the club's top FPL scorers. Calculated
+from official results and marked **calc**.
+
+## Accounts (up to 30 teams)
+* Save up to 30 FPL teams, by Manager ID (read-only) and/or by signing in on the
+  official page (full access). Each signed-in team keeps its own encrypted session
+  token; passwords are never seen or stored.
+* Switch in one tap from Home (tap your name) or More (tap the account card).
+* **More → Accounts:** see every saved team with its status, make one active, sign
+  in or out per team, remove a team, and drag to reorder.
+* Signing in to add a team always starts from a clean web session, so a different
+  Premier League account can be used each time.
+
+## Images
+Club badges, current-season kits and player photos come from the official FPL
+image servers, chosen by the IDs the FPL API returns, so they follow the season
+the game is in. They are cached on the device. **Settings → Official images**
+turns them off; drawn badges and shirts in club colours are used then, and when
+offline.
 
 ## Players database
 Search that ignores case and accents, and filters for position, club, price range,
@@ -127,7 +161,9 @@ Hit are played from Transfers.
   requested when you turn one on.
 * Refresh: refresh on launch, auto-refresh live scores at an interval you choose, and
   data saver.
-* Clear cache (shows its size), account info, log out and disconnect team.
+* Clear cache (shows its size, also clears cached images), accounts, log out and
+  remove the active team.
+* Official images on/off.
 * Exit confirmation toggle, replay the introduction, ad privacy choices (when consent
   applies).
 * "تقييم التطبيق · Rate the app" opens the Play Store listing, falling back to the web

@@ -12,15 +12,20 @@ only with:
 * Google (AdMob), to show ads
 
 ## Information the app handles
-**Manager ID (optional).** If you link your public FPL Manager ID, it is stored on
-your device and used to request your public team data from the official FPL service.
+**Manager IDs (optional).** If you link public FPL Manager IDs (up to 30 teams),
+they are stored on your device with the team and manager names FPL shows publicly,
+and used to request public team data from the official FPL service.
 
 **Premier League account (optional).** If you sign in, you enter your credentials on
 the official Premier League sign-in page inside the app. The app never sees, collects
 or stores your password. After sign-in, a session token issued by the Premier League
 is stored on your device, encrypted with the Android Keystore, and sent only to
-official Premier League/FPL servers to load and change your team. Logging out
-deletes it.
+official Premier League/FPL servers to load and change your team. Each saved team
+has its own token. Logging out of a team, or removing it, deletes its token.
+
+**Images.** Club badges, kits and player photos are downloaded from official
+Premier League image servers and cached on your device. Like any web request, this
+reveals your IP address to those servers. You can turn this off in Settings.
 
 **Settings and cached data.** Your preferences (theme, notifications and similar) and
 cached game data are stored only on your device. App data is excluded from cloud

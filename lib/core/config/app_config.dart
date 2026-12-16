@@ -36,6 +36,12 @@ class AppConfig {
     defaultValue: '',
   );
 
+  /// Whether club badges, kits and player photos from the official FPL image
+  /// servers are shown by default (users can change it in Settings). Build
+  /// with `--dart-define=OFFICIAL_IMAGES=false` to ship with them off.
+  static const bool officialImagesDefault =
+      bool.fromEnvironment('OFFICIAL_IMAGES', defaultValue: true);
+
   static const String disclaimer =
       'This is an independent third-party application and is not affiliated '
       'with, endorsed by, or associated with the Premier League or Fantasy '

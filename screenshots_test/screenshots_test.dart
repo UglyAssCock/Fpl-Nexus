@@ -53,9 +53,15 @@ void main() {
 
   const size = Size(412, 892);
 
-  Future<TestEnv> boot(WidgetTester tester, {bool dark = false, bool onboarding = true}) async {
+  Future<TestEnv> boot(WidgetTester tester,
+      {bool dark = false, bool onboarding = true, bool accounts = false}) async {
     final env = TestEnv(onboardingDone: onboarding, settings: {
       'manager_id': 1234567,
+      if (accounts)
+        'accounts_v1': '[{"id":1234567,"team":"Nexus Test XI","manager":"Test Manager"},'
+            '{"id":2345678,"team":"Midweek Mavericks","manager":"Sam Rivera"},'
+            '{"id":3456789,"team":"Bench Boost Bandits","manager":"Alex Kim"},'
+            '{"id":4567890,"team":"Office League Hopes","manager":"Jo Patel"}]',
       if (dark) 'theme_mode': ThemeMode.dark.index,
     });
     env.http.handler = _serve;
@@ -142,7 +148,7 @@ void main() {
   });
   testWidgets('12 transfers', (t) async {
     await boot(t);
-    await push(t, '/transfers');
+    await go(t, '/transfers');
     await shot(t, '12_transfers');
   });
   testWidgets('13 more', (t) async {
@@ -165,5 +171,39 @@ void main() {
     await boot(t);
     await push(t, '/league/314');
     await shot(t, '16_league');
+  });
+  testWidgets('17 premier league table', (t) async {
+    await boot(t);
+    await push(t, '/table');
+    await t.tap(find.byKey(const Key('table_row_ARS')));
+    await settle(t, 4);
+    await shot(t, '17_table');
+  });
+  testWidgets('18 accounts', (t) async {
+    await boot(t, accounts: true);
+    await push(t, '/accounts');
+    await shot(t, '18_accounts');
+  });
+  testWidgets('19 account switcher', (t) async {
+    await boot(t, accounts: true);
+    for (var i = 0; i < 3; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+      await settle(t, 6);
+    }
+    await t.tap(find.byKey(const Key('home_account_switcher')));
+    await settle(t, 20);
+    await shot(t, '19_account_switcher');
+  });
+  testWidgets('20 performance explorer', (t) async {
+    await boot(t);
+    final id = loadPicks().captain!.element;
+    await push(t, '/player/$id');
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await settle(t, 6);
+    final explorer = find.byKey(const Key('performance_explorer'));
+    await t.scrollUntilVisible(explorer, 300);
+    await Scrollable.ensureVisible(t.element(explorer), alignment: 0.05);
+    await settle(t, 4);
+    await shot(t, '20_performance_explorer');
   });
 }

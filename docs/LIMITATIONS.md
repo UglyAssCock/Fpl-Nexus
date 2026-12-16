@@ -32,11 +32,19 @@ These are honest limits of what FPL makes possible, not missing work.
 8. **Maintenance windows.** FPL goes offline while gameweeks are processed ("The game
    is being updated"). The app detects this and shows cached data.
 9. **Android only and portrait only,** by design.
-10. **Generic visuals.** No official logos or kits are used. Club shirts are drawn
-    generically in approximate club colours.
+10. **Official images need a connection.** Badges, kits and player photos are
+    downloaded from the official FPL image servers the first time they are shown,
+    then cached. Offline, or with **Settings → Official images** off, drawn badges
+    and shirts in club colours are shown instead. A player added very recently can
+    have no photo yet; the kit is shown in that case. See PUBLISHING.md about
+    image rights before releasing on Google Play.
 11. **Notifications are local.** Reminders are scheduled on the device from official
     deadlines and kickoffs (inexact alarms, typically within a few minutes). There
     is no push server, so there are no goal alerts.
 12. **Screenshots** in `docs/screenshots` were rendered with sample data. The test
     renderer has no Arabic font, so Arabic labels show as boxes there; on a phone they
     render with the system font.
+13. **Premier League table is calculated.** It is built from official FPL match
+    results (points, goal difference, goals scored). Points deductions and
+    head-to-head tie-breaks are not known to FPL, so in rare cases it can differ
+    from the official table; it is marked **calc** in the app.

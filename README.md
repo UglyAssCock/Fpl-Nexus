@@ -46,6 +46,10 @@ Requirements: Flutter 3.50+ (Dart 3.14+), Android SDK with platform 37, JDK 21+.
   encrypted by the Android Keystore. A read-only Manager ID mode needs no sign-in.
 * **Honest writes.** Transfers, line-up changes and chips are sent to FPL and only
   reported as done after the app re-reads your team and sees the change.
+* **Up to 30 teams.** Save teams by Manager ID or sign-in and switch in one tap;
+  each signed-in team has its own encrypted session.
+* **Official visuals.** Club badges, current kits and player photos from the
+  official FPL image servers, cached, with drawn fallbacks.
 * **Offline first.** Responses are cached; when the network fails, cached data is
   shown with a freshness badge.
 * **Themes:** System / Light / Dark with seven accent colours, applied instantly.
