@@ -46,7 +46,7 @@ class MyTeamScreen extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: 'Transfers',
-            onPressed: () => context.push('/transfers'),
+            onPressed: () => context.go('/transfers'),
             icon: const Icon(Icons.swap_horiz_rounded),
           ),
           IconButton(

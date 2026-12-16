@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/config/app_config.dart';
+import '../account/accounts_screen.dart';
 import '../../state/data_providers.dart';
 import '../../state/session.dart';
 import '../../ui/theme/app_theme.dart';
@@ -24,7 +25,7 @@ class MoreScreen extends ConsumerWidget {
         AppCard(
           key: Key('more_$key'),
           padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: Gap.m),
-          onTap: () => context.push(route),
+          onTap: () => route == '/transfers' ? context.go(route) : context.push(route),
           child: Row(children: [
             Container(
               width: 42,
@@ -53,7 +54,10 @@ class MoreScreen extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xxl),
         children: [
           AppCard(
-            onTap: () => context.push('/connect'),
+            key: const Key('more_account'),
+            onTap: () => session.accounts.isEmpty
+                ? context.push('/connect')
+                : showAccountSwitcher(context),
             child: Row(children: [
               const BrandMark(size: 44),
               const SizedBox(width: Gap.m),
@@ -69,21 +73,27 @@ class MoreScreen extends ConsumerWidget {
                       SessionMode.signedIn => 'Signed in · full access',
                       SessionMode.manager => 'Manager ID linked · read-only',
                       SessionMode.none => 'Tap to link your FPL team',
-                    },
+                    }
+                    + (session.accounts.length > 1 ? ' · ${session.accounts.length} teams saved' : ''),
                     style: TextStyle(color: c.muted, fontSize: 12.5),
                   ),
                 ]),
               ),
-              Icon(Icons.chevron_right_rounded, color: c.muted),
+              Icon(session.accounts.isEmpty ? Icons.chevron_right_rounded : Icons.swap_vert_rounded,
+                  color: c.muted),
             ]),
           ),
           const SectionHeader('Manage'),
-          tile('transfers', Icons.swap_horiz_rounded, 'Transfers', 'Plan, validate and confirm moves', '/transfers'),
+          tile('accounts', Icons.manage_accounts_rounded, 'Accounts',
+              'Save up to $kMaxAccounts teams and switch in one tap', '/accounts'),
           const SizedBox(height: Gap.s),
           tile('chips', Icons.bolt_rounded, 'Chips', 'Availability and activation', '/chips'),
           const SizedBox(height: Gap.s),
           tile('leagues', Icons.emoji_events_outlined, 'Leagues', 'Classic and head-to-head standings', '/leagues'),
           const SectionHeader('Analyse'),
+          tile('table', Icons.format_list_numbered_rounded, 'Premier League table',
+              'Standings, form, home and away', '/table'),
+          const SizedBox(height: Gap.s),
           tile('live', Icons.sensors_rounded, 'Live Gameweek', 'Provisional points as matches play', '/live',
               tint: c.danger),
           const SizedBox(height: Gap.s),

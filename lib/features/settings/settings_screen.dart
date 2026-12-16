@@ -1,3 +1,4 @@
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -154,6 +155,14 @@ class SettingsScreen extends ConsumerWidget {
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => context.push('/connect'),
               ),
+              ListTile(
+                key: const Key('manage_accounts'),
+                leading: const Icon(Icons.manage_accounts_rounded),
+                title: const Text('Accounts'),
+                subtitle: Text('${session.accounts.length} of $kMaxAccounts teams saved · switch, sign in, remove'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push('/accounts'),
+              ),
               if (session.signedIn)
                 ListTile(
                   key: const Key('sign_out'),
@@ -173,11 +182,11 @@ class SettingsScreen extends ConsumerWidget {
               if (session.hasManager)
                 ListTile(
                   leading: const Icon(Icons.link_off_rounded),
-                  title: const Text('Disconnect team'),
-                  subtitle: const Text('Forget the linked Manager ID'),
+                  title: const Text('Remove active team'),
+                  subtitle: const Text('Forget this team and its sign-in on this device'),
                   onTap: () async {
-                    final ok = await _confirm(context, 'Disconnect team?',
-                        'Your Manager ID and any session will be removed from this device.', 'Disconnect');
+                    final ok = await _confirm(context, 'Remove active team?',
+                        'This team and any session for it will be removed from this device. Other saved teams stay.', 'Remove');
                     if (!ok) return;
                     await ref.read(sessionProvider.notifier).signOut(forgetManager: true);
                     await clearWebSession();
@@ -295,6 +304,14 @@ class SettingsScreen extends ConsumerWidget {
                 value: s.dataSaver,
                 onChanged: (v) => n.update((x) => x.copyWith(dataSaver: v)),
               ),
+              SwitchListTile(
+                key: const Key('official_images_toggle'),
+                secondary: const Icon(Icons.image_outlined),
+                title: const Text('Official images'),
+                subtitle: const Text('Club badges, current kits and player photos from the official FPL image servers'),
+                value: s.officialImages,
+                onChanged: (v) => n.update((x) => x.copyWith(officialImages: v)),
+              ),
               ListTile(
                 key: const Key('clear_cache'),
                 leading: const Icon(Icons.cleaning_services_rounded),
@@ -310,6 +327,11 @@ class SettingsScreen extends ConsumerWidget {
                       'Clear');
                   if (!ok) return;
                   await ref.read(repositoryProvider).clearCache();
+                  try {
+                    await DefaultCacheManager().emptyCache();
+                  } catch (_) {
+                    // Image cache unavailable (e.g. storage error): nothing to clear.
+                  }
                   ref.invalidate(_cacheSizeProvider);
                   ref.invalidate(bootstrapProvider);
                   ref.invalidate(fixturesProvider);

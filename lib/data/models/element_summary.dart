@@ -53,6 +53,18 @@ class PlayerGwStat {
     required this.selected,
     required this.transfersBalance,
     required this.kickoff,
+    this.goalsConceded = 0,
+    this.saves = 0,
+    this.yellowCards = 0,
+    this.redCards = 0,
+    this.starts = 0,
+    this.influence = 0,
+    this.creativity = 0,
+    this.threat = 0,
+    this.ictIndex = 0,
+    this.expectedGoalInvolvements = 0,
+    this.expectedGoalsConceded = 0,
+    this.defensiveContribution = 0,
   });
 
   final int round;
@@ -74,6 +86,33 @@ class PlayerGwStat {
   final int selected;
   final int transfersBalance;
   final DateTime? kickoff;
+  final int goalsConceded;
+  final int saves;
+  final int yellowCards;
+  final int redCards;
+  final int starts;
+  final double influence;
+  final double creativity;
+  final double threat;
+  final double ictIndex;
+  final double expectedGoalInvolvements;
+  final double expectedGoalsConceded;
+  final int defensiveContribution;
+
+  /// Final score from the player's side, e.g. `2-1`.
+  String get scoreline {
+    final h = teamHScore, a = teamAScore;
+    if (h == null || a == null) return '–';
+    return wasHome ? '$h-$a' : '$a-$h';
+  }
+
+  /// W / D / L from the player's side, or null when not played yet.
+  String? get result {
+    final h = teamHScore, a = teamAScore;
+    if (h == null || a == null) return null;
+    final us = wasHome ? h : a, them = wasHome ? a : h;
+    return us > them ? 'W' : us < them ? 'L' : 'D';
+  }
 
   factory PlayerGwStat.fromJson(Json j) => PlayerGwStat(
         round: asInt(j['round']),
@@ -95,6 +134,18 @@ class PlayerGwStat {
         selected: asInt(j['selected']),
         transfersBalance: asInt(j['transfers_balance']),
         kickoff: asDate(j['kickoff_time']),
+        goalsConceded: asInt(j['goals_conceded']),
+        saves: asInt(j['saves']),
+        yellowCards: asInt(j['yellow_cards']),
+        redCards: asInt(j['red_cards']),
+        starts: asInt(j['starts']),
+        influence: asDouble(j['influence']),
+        creativity: asDouble(j['creativity']),
+        threat: asDouble(j['threat']),
+        ictIndex: asDouble(j['ict_index']),
+        expectedGoalInvolvements: asDouble(j['expected_goal_involvements']),
+        expectedGoalsConceded: asDouble(j['expected_goals_conceded']),
+        defensiveContribution: asInt(j['defensive_contribution']),
       );
 }
 

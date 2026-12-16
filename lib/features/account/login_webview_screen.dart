@@ -84,8 +84,12 @@ class _LoginWebViewScreenState extends ConsumerState<LoginWebViewScreen> {
               (h) => uri.host == h || uri.host.endsWith('.premierleague.com'));
           return allowed ? NavigationDecision.navigate : NavigationDecision.prevent;
         },
-      ))
-      ..loadRequest(Uri.parse(PlAuthConfig.loginStartUrl));
+      ));
+    // Start from a clean web session so any account can sign in (the app
+    // keeps its own encrypted tokens and never relies on web cookies).
+    clearWebSession().whenComplete(() {
+      if (mounted) _controller.loadRequest(Uri.parse(PlAuthConfig.loginStartUrl));
+    });
     _poll = Timer.periodic(const Duration(milliseconds: 1500), (_) => _probe());
   }
 

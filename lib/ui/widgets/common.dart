@@ -1,7 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/utils/format.dart';
 import '../theme/app_theme.dart';
+import 'official_images.dart';
 import 'team_style.dart';
 
 /// Bordered surface card used across the app.
@@ -188,8 +190,31 @@ class Pill extends StatelessWidget {
 }
 
 /// Club abbreviation badge in neutral club colours (no logos).
-class TeamBadge extends StatelessWidget {
+/// Club crest. Official badge when official images are enabled; otherwise
+/// (and while loading / offline) a drawn roundel in the club's colours.
+class TeamBadge extends ConsumerWidget {
   const TeamBadge(this.shortName, {super.key, this.size = 28});
+  final String shortName;
+  final double size;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final drawn = DrawnBadge(shortName, size: size);
+    final code = ref.watch(officialImagesEnabledProvider)
+        ? ref.watch(teamCodesProvider)[shortName]
+        : null;
+    if (code == null) return drawn;
+    return NetImage(
+      urls: [OfficialImages.badge(code, large: size > 34)],
+      fallback: drawn,
+      width: size,
+      height: size,
+    );
+  }
+}
+
+class DrawnBadge extends StatelessWidget {
+  const DrawnBadge(this.shortName, {super.key, this.size = 28});
   final String shortName;
   final double size;
 

@@ -165,7 +165,7 @@ class _ChipCardState extends ConsumerState<_ChipCard> {
     final gw = widget.bootstrap.nextEvent;
     if (name == 'wildcard' || name == 'freehit') {
       // Transfer chips are played together with transfers.
-      context.push('/transfers');
+      context.go('/transfers');
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text('Choose “Play ${Fmt.chipName(name)}” in the transfer summary to confirm.')));
       return;

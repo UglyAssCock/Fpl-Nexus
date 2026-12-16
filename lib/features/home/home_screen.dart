@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/utils/format.dart';
+import '../account/accounts_screen.dart';
 import '../../data/models/bootstrap.dart';
 import '../../data/models/entry.dart';
 import '../../data/models/history.dart';
@@ -84,16 +85,23 @@ class _HomeBody extends ConsumerWidget {
   }
 }
 
-class _Header extends StatelessWidget {
+class _Header extends ConsumerWidget {
   const _Header({this.entry});
   final Entry? entry;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
     final c = AppColors.of(context);
     final e = entry;
+    final accounts = ref.watch(sessionProvider.select((s) => s.accounts.length));
     return Row(children: [
+      Expanded(
+        child: InkWell(
+          key: const Key('home_account_switcher'),
+          borderRadius: BorderRadius.circular(Gap.radius),
+          onTap: accounts == 0 ? () => context.push('/connect') : () => showAccountSwitcher(context),
+          child: Row(children: [
       if (e != null)
         InitialsAvatar(e.initials, seed: '${e.id}', size: 48)
       else
@@ -109,6 +117,11 @@ class _Header extends StatelessWidget {
               overflow: TextOverflow.ellipsis),
         ]),
       ),
+      if (accounts > 1) Icon(Icons.unfold_more_rounded, color: c.muted),
+          ]),
+        ),
+      ),
+      const SizedBox(width: Gap.s),
       IconButton.filledTonal(
         tooltip: 'Settings',
         onPressed: () => context.push('/settings'),
@@ -499,9 +512,9 @@ class _QuickGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <(IconData, String, VoidCallback)>[
-      (Icons.stadium_rounded, 'My Team', () => context.go('/team')),
-      (Icons.swap_horiz_rounded, 'Transfers', () => context.push('/transfers')),
-      (Icons.calendar_month_rounded, 'Fixtures', () => context.go('/fixtures')),
+      (Icons.swap_horiz_rounded, 'Transfers', () => context.go('/transfers')),
+      (Icons.format_list_numbered_rounded, 'PL table', () => context.push('/table')),
+      (Icons.bolt_rounded, 'Chips', () => context.push('/chips')),
       (Icons.sensors_rounded, 'Points', () => context.push('/live')),
       (Icons.emoji_events_rounded, 'Leagues', () => context.push('/leagues')),
       (Icons.insights_rounded, 'Statistics', () => context.push('/stats')),

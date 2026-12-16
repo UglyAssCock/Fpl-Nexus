@@ -150,6 +150,8 @@ class BarSeriesChart extends StatelessWidget {
     this.highlight,
     this.average,
     this.labelPrefix = 'GW',
+    this.decimals = 0,
+    this.onBarTap,
   });
 
   /// (x label value, y).
@@ -159,20 +161,27 @@ class BarSeriesChart extends StatelessWidget {
   final double? average;
   final String labelPrefix;
 
+  /// Decimal places in the touch tooltip.
+  final int decimals;
+
+  /// Called with the index of the bar the user taps.
+  final ValueChanged<int>? onBarTap;
+
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     final p = Theme.of(context).colorScheme.primary;
     if (values.isEmpty) return SizedBox(height: height);
-    final maxY = values.map((e) => e.$2).reduce(math.max);
+    final maxY = math.max(0.0, values.map((e) => e.$2).reduce(math.max));
+    final minV = values.map((e) => e.$2).reduce(math.min);
     final labelStyle = TextStyle(fontSize: 10, color: c.muted, fontWeight: FontWeight.w600);
     final every = math.max(1, (values.length / 8).ceil());
     return SizedBox(
       height: height,
       child: BarChart(
         BarChartData(
-          maxY: maxY * 1.15 + 1,
-          minY: 0,
+          maxY: maxY * 1.15 + (maxY > 10 ? 0 : 1),
+          minY: minV < 0 ? minV * 1.15 - (minV < -10 ? 0 : 1) : 0,
           gridData: FlGridData(
             drawVerticalLine: false,
             getDrawingHorizontalLine: (_) => FlLine(color: c.cardBorder, strokeWidth: 1),
@@ -194,11 +203,11 @@ class BarSeriesChart extends StatelessWidget {
             leftTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
-                reservedSize: 28,
+                reservedSize: 34,
                 getTitlesWidget: (v, meta) => v == meta.max
                     ? const SizedBox.shrink()
                     : SideTitleWidget(
-                        meta: meta, child: Text(v.toStringAsFixed(0), style: labelStyle)),
+                        meta: meta, child: Text(_axis(v), style: labelStyle)),
               ),
             ),
             bottomTitles: AxisTitles(
@@ -219,10 +228,18 @@ class BarSeriesChart extends StatelessWidget {
             ),
           ),
           barTouchData: BarTouchData(
+            touchCallback: onBarTap == null
+                ? null
+                : (event, response) {
+                    final spot = response?.spot;
+                    if (event is FlTapUpEvent && spot != null) {
+                      onBarTap!(spot.touchedBarGroupIndex);
+                    }
+                  },
             touchTooltipData: BarTouchTooltipData(
               getTooltipColor: (_) => Theme.of(context).colorScheme.inverseSurface,
               getTooltipItem: (group, gi, rod, ri) => BarTooltipItem(
-                '$labelPrefix${values[group.x].$1}\n${rod.toY.toStringAsFixed(0)}',
+                '$labelPrefix${values[group.x].$1}\n${rod.toY.toStringAsFixed(decimals)}',
                 TextStyle(
                   color: Theme.of(context).colorScheme.onInverseSurface,
                   fontWeight: FontWeight.w700,
@@ -237,7 +254,9 @@ class BarSeriesChart extends StatelessWidget {
                 BarChartRodData(
                   toY: values[i].$2,
                   width: math.max(4, math.min(16, 260 / values.length)),
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                  borderRadius: values[i].$2 < 0
+                      ? const BorderRadius.vertical(bottom: Radius.circular(4))
+                      : const BorderRadius.vertical(top: Radius.circular(4)),
                   color: highlight == values[i].$1 ? p : p.withValues(alpha: 0.55),
                 ),
               ]),
@@ -314,3 +333,11 @@ List<Color> comparisonColors(BuildContext context) => [
       const Color(0xFFF472B6),
       const Color(0xFFA78BFA),
     ];
+
+/// Compact axis label: 1.2k, 3.4M, 12.
+String _axis(double v) {
+  final a = v.abs();
+  if (a >= 1e6) return '${(v / 1e6).toStringAsFixed(1)}M';
+  if (a >= 1e3) return '${(v / 1e3).toStringAsFixed(a >= 1e4 ? 0 : 1)}k';
+  return v.toStringAsFixed(a < 10 && v != v.roundToDouble() ? 1 : 0);
+}

@@ -6,7 +6,9 @@ import '../../data/models/fixture.dart';
 import '../../domain/fixture_difficulty.dart';
 import '../theme/app_theme.dart';
 import 'common.dart';
+import 'official_images.dart';
 import 'shirt.dart';
+import 'team_style.dart';
 
 /// Standard player row: shirt, name, club/position/price, optional next
 /// fixtures and a trailing metric.
@@ -51,7 +53,13 @@ class PlayerTile extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: Gap.l, vertical: 10),
           child: Row(children: [
-            leadingOverride ?? Shirt(teamShort: team, goalkeeper: player.positionId == 1, size: 36),
+            leadingOverride ??
+                PlayerPhoto(
+                  playerCode: player.code,
+                  tint: TeamStyle.of(team).primary,
+                  size: 40,
+                  fallback: Shirt(teamShort: team, goalkeeper: player.positionId == 1, size: 34),
+                ),
             const SizedBox(width: Gap.m),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

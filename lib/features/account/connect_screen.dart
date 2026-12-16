@@ -4,12 +4,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/config/app_config.dart';
-import '../../core/network/api_exception.dart';
 import '../../data/models/entry.dart';
 import '../../state/data_providers.dart';
 import '../../state/session.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/common.dart';
+import 'accounts_screen.dart';
 import 'login_webview_screen.dart';
 
 /// Extracts a Manager ID from a number or a pasted FPL URL such as
@@ -53,42 +53,25 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
     });
     try {
       final e = await ref.read(sessionProvider.notifier).linkManager(id);
-      ref.invalidate(myEntryProvider);
-      ref.invalidate(myHistoryProvider);
-      ref.invalidate(mySquadProvider);
+      invalidateAccountData(ref);
+      _id.clear();
       setState(() => _linked = e);
     } catch (e) {
-      final err = ApiException.from(e);
-      setState(() => _error = err.kind == ApiErrorKind.notFound
-          ? 'No FPL team was found with ID $id.'
-          : err.message);
+      setState(() => _error = accountErrorMessage(e, id));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _signIn() async {
-    final ok = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const LoginWebViewScreen()),
-    );
-    if (ok == true && mounted) {
-      ref.invalidate(myEntryProvider);
-      ref.invalidate(myHistoryProvider);
-      ref.invalidate(myTeamProvider);
-      ref.invalidate(mySquadProvider);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Signed in with your Premier League account.')));
-      context.pop();
-    }
+    final ok = await signInAccount(context, ref);
+    if (ok && mounted) context.pop();
   }
 
   Future<void> _signOut({bool forget = false}) async {
     await ref.read(sessionProvider.notifier).signOut(forgetManager: forget);
     await clearWebSession();
-    ref.invalidate(myEntryProvider);
-    ref.invalidate(myHistoryProvider);
-    ref.invalidate(myTeamProvider);
-    ref.invalidate(mySquadProvider);
+    invalidateAccountData(ref);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(forget ? 'Disconnected.' : 'Signed out.')));
@@ -103,7 +86,18 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
     final c = AppColors.of(context);
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Connect your team')),
+      appBar: AppBar(
+        title: Text(session.accounts.isEmpty ? 'Connect your team' : 'Add a team'),
+        actions: [
+          if (session.accounts.isNotEmpty)
+            TextButton.icon(
+              key: const Key('open_accounts'),
+              onPressed: () => context.push('/accounts'),
+              icon: const Icon(Icons.manage_accounts_rounded),
+              label: Text('${session.accounts.length}/$kMaxAccounts'),
+            ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xxl),
         children: [
@@ -115,7 +109,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
                   Icon(session.signedIn ? Icons.verified_user_rounded : Icons.link_rounded, color: scheme.primary),
                   const SizedBox(width: Gap.s),
                   Expanded(
-                    child: Text(session.signedIn ? 'Signed in' : 'Manager ID linked (read-only)',
+                    child: Text(session.signedIn ? 'Active team · signed in' : 'Active team · read-only',
                         style: t.titleMedium),
                   ),
                 ]),
@@ -132,12 +126,20 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
                     OutlinedButton(onPressed: () => _signOut(), child: const Text('Sign out')),
                   OutlinedButton(
                     onPressed: () => _signOut(forget: true),
-                    child: const Text('Disconnect team'),
+                    child: const Text('Remove team'),
                   ),
                 ]),
+                if (!session.canAddAccount) ...[
+                  const SizedBox(height: Gap.s),
+                  Text('You have saved $kMaxAccounts teams, the maximum. Remove one in Accounts to add another.',
+                      style: TextStyle(color: c.warning, fontSize: 12.5)),
+                ],
               ]),
             ),
-          const SectionHeader('Option 1 · Manager ID', subtitle: 'Read-only. Quick and needs no password.'),
+          SectionHeader('Option 1 · Manager ID',
+              subtitle: session.accounts.isEmpty
+                  ? 'Read-only. Quick and needs no password.'
+                  : 'Read-only. Adds another team you can switch to.'),
           AppCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(
@@ -196,9 +198,11 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
                 ),
               FilledButton.icon(
                 key: const Key('sign_in_pl'),
-                onPressed: session.signedIn ? null : _signIn,
+                onPressed: session.canAddAccount || session.hasManager ? _signIn : null,
                 icon: const Icon(Icons.login_rounded),
-                label: Text(session.signedIn ? 'Already signed in' : 'Sign in on the official page'),
+                label: Text(session.signedIn
+                    ? 'Sign in with another account'
+                    : 'Sign in on the official page'),
               ),
             ]),
           ),

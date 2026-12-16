@@ -21,6 +21,7 @@ class AppSettings {
     this.liveRefreshSeconds = 60,
     this.refreshOnLaunch = true,
     this.dataSaver = false,
+    this.officialImages = true,
   });
 
   final ThemeMode themeMode;
@@ -37,6 +38,10 @@ class AppSettings {
   final bool refreshOnLaunch;
   final bool dataSaver;
 
+  /// Load club badges, kits and player photos from the official FPL image
+  /// servers. When off (or offline) drawn placeholders are shown instead.
+  final bool officialImages;
+
   AppSettings copyWith({
     ThemeMode? themeMode,
     AccentColor? accent,
@@ -51,6 +56,7 @@ class AppSettings {
     int? liveRefreshSeconds,
     bool? refreshOnLaunch,
     bool? dataSaver,
+    bool? officialImages,
   }) =>
       AppSettings(
         themeMode: themeMode ?? this.themeMode,
@@ -66,6 +72,7 @@ class AppSettings {
         liveRefreshSeconds: liveRefreshSeconds ?? this.liveRefreshSeconds,
         refreshOnLaunch: refreshOnLaunch ?? this.refreshOnLaunch,
         dataSaver: dataSaver ?? this.dataSaver,
+        officialImages: officialImages ?? this.officialImages,
       );
 
   static AppSettings load(KeyValueStore s) {
@@ -86,6 +93,7 @@ class AppSettings {
       liveRefreshSeconds: s.get<int>(_K.liveSecs) ?? d.liveRefreshSeconds,
       refreshOnLaunch: s.get<bool>(_K.refreshLaunch) ?? d.refreshOnLaunch,
       dataSaver: s.get<bool>(_K.dataSaver) ?? d.dataSaver,
+      officialImages: s.get<bool>(_K.images) ?? d.officialImages,
     );
   }
 
@@ -103,6 +111,7 @@ class AppSettings {
     await s.set(_K.liveSecs, liveRefreshSeconds);
     await s.set(_K.refreshLaunch, refreshOnLaunch);
     await s.set(_K.dataSaver, dataSaver);
+    await s.set(_K.images, officialImages);
   }
 }
 
@@ -120,6 +129,7 @@ abstract final class _K {
   static const liveSecs = 'live_refresh_secs';
   static const refreshLaunch = 'refresh_on_launch';
   static const dataSaver = 'data_saver';
+  static const images = 'official_images';
 }
 
 class SettingsNotifier extends Notifier<AppSettings> {

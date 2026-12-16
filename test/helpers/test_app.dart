@@ -27,6 +27,8 @@ class TestEnv {
   TestEnv({bool onboardingDone = true, Map<String, Object> settings = const {}})
       : store = MemoryKeyValueStore() {
     store.set('onboarding_done', onboardingDone);
+    // No network images in tests: use the drawn badges and kits.
+    store.set('official_images', false);
     settings.forEach(store.set);
   }
 

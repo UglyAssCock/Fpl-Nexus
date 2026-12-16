@@ -12,6 +12,7 @@ import '../../state/refreshers.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/common.dart';
 import '../../ui/widgets/states.dart';
+import '../table/league_table_screen.dart';
 
 class FixturesScreen extends ConsumerWidget {
   const FixturesScreen({super.key});
@@ -21,12 +22,17 @@ class FixturesScreen extends ConsumerWidget {
     final boot = ref.watch(bootstrapProvider);
     final fixtures = ref.watch(fixturesProvider);
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Fixtures'),
           bottom: const TabBar(
-            tabs: [Tab(text: 'Gameweeks'), Tab(text: 'Difficulty'), Tab(text: 'Clubs')],
+            tabs: [
+              Tab(text: 'Gameweeks'),
+              Tab(key: Key('tab_table'), text: 'Table'),
+              Tab(text: 'Difficulty'),
+              Tab(text: 'Clubs'),
+            ],
           ),
         ),
         bottomNavigationBar: const AdaptiveBanner(),
@@ -38,6 +44,8 @@ class FixturesScreen extends ConsumerWidget {
             onRetry: () => ref.invalidate(fixturesProvider),
             data: (f) => TabBarView(children: [
               _GameweekTab(bootstrap: b.data, fixtures: f.data, fetchedAt: f.fetchedAt, offline: f.offline),
+              LeagueTableView(
+                  bootstrap: b.data, fixtures: f.data, fetchedAt: f.fetchedAt, offline: f.offline),
               _MatrixTab(bootstrap: b.data, fixtures: f.data),
               _ClubTab(bootstrap: b.data, fixtures: f.data),
             ]),

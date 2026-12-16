@@ -82,11 +82,41 @@ class TeamFormRow {
   int played = 0, won = 0, drawn = 0, lost = 0, gf = 0, ga = 0, cleanSheets = 0;
   final List<String> form = [];
 
+  /// Matches counted, oldest first (same order as [form]).
+  final List<Fixture> matches = [];
+
   int get points => won * 3 + drawn;
+
+  void _add(int scored, int conceded, Fixture f) {
+    played++;
+    gf += scored;
+    ga += conceded;
+    if (conceded == 0) cleanSheets++;
+    matches.add(f);
+    if (scored > conceded) {
+      won++;
+      form.add('W');
+    } else if (scored < conceded) {
+      lost++;
+      form.add('L');
+    } else {
+      drawn++;
+      form.add('D');
+    }
+  }
   int get gd => gf - ga;
 }
 
-List<TeamFormRow> computeTeamTable(Bootstrap b, List<Fixture> fixtures) {
+/// Which matches count towards a table.
+enum TableVenue { all, home, away }
+
+/// League table calculated from finished (and provisionally finished)
+/// fixtures. Sorted by points, goal difference, goals scored, then name.
+/// Points deductions are not known to FPL and are not applied.
+List<TeamFormRow> computeTeamTable(Bootstrap b, List<Fixture> fixtures,
+    {TableVenue venue = TableVenue.all}) {
+  final countHome = venue != TableVenue.away;
+  final countAway = venue != TableVenue.home;
   final rows = {for (final t in b.teams) t.id: TeamFormRow(t)};
   final done = fixtures
       .where((f) => (f.finished || f.finishedProvisional) &&
@@ -97,32 +127,8 @@ List<TeamFormRow> computeTeamTable(Bootstrap b, List<Fixture> fixtures) {
     final h = rows[f.teamH], a = rows[f.teamA];
     if (h == null || a == null) continue;
     final hs = f.teamHScore!, as = f.teamAScore!;
-    h
-      ..played += 1
-      ..gf += hs
-      ..ga += as;
-    a
-      ..played += 1
-      ..gf += as
-      ..ga += hs;
-    if (as == 0) h.cleanSheets++;
-    if (hs == 0) a.cleanSheets++;
-    if (hs > as) {
-      h.won++;
-      a.lost++;
-      h.form.add('W');
-      a.form.add('L');
-    } else if (hs < as) {
-      a.won++;
-      h.lost++;
-      h.form.add('L');
-      a.form.add('W');
-    } else {
-      h.drawn++;
-      a.drawn++;
-      h.form.add('D');
-      a.form.add('D');
-    }
+    if (countHome) h._add(hs, as, f);
+    if (countAway) a._add(as, hs, f);
   }
   final list = rows.values.toList()
     ..sort((x, y) {
@@ -130,7 +136,9 @@ List<TeamFormRow> computeTeamTable(Bootstrap b, List<Fixture> fixtures) {
       if (c != 0) return c;
       final d = y.gd.compareTo(x.gd);
       if (d != 0) return d;
-      return y.gf.compareTo(x.gf);
+      final g = y.gf.compareTo(x.gf);
+      if (g != 0) return g;
+      return x.team.name.compareTo(y.team.name);
     });
   return list;
 }

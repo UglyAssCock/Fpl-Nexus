@@ -1,10 +1,37 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'official_images.dart';
 import 'team_style.dart';
 
-/// Original vector shirt drawn in neutral club colours.
-class Shirt extends StatelessWidget {
+/// Player shirt. Shows the club's official current-season kit when official
+/// images are enabled, otherwise (and while loading / offline) an original
+/// vector shirt in the club's colours.
+class Shirt extends ConsumerWidget {
   const Shirt({super.key, required this.teamShort, this.goalkeeper = false, this.size = 44});
+  final String teamShort;
+  final bool goalkeeper;
+  final double size;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final drawn = DrawnShirt(teamShort: teamShort, goalkeeper: goalkeeper, size: size);
+    final code = ref.watch(officialImagesEnabledProvider)
+        ? ref.watch(teamCodesProvider)[teamShort]
+        : null;
+    if (code == null) return drawn;
+    return NetImage(
+      urls: [OfficialImages.kit(code, goalkeeper: goalkeeper, width: size > 48 ? 220 : 110)],
+      fallback: drawn,
+      width: size,
+      height: size,
+    );
+  }
+}
+
+/// Original vector shirt drawn in the club's colours.
+class DrawnShirt extends StatelessWidget {
+  const DrawnShirt({super.key, required this.teamShort, this.goalkeeper = false, this.size = 44});
   final String teamShort;
   final bool goalkeeper;
   final double size;

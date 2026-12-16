@@ -24,6 +24,11 @@ class AppShell extends ConsumerWidget {
         selectedIcon: Icon(Icons.stadium_rounded),
         label: 'My Team'),
     NavigationDestination(
+        key: Key('nav_transfers'),
+        icon: Icon(Icons.swap_horiz_rounded),
+        selectedIcon: Icon(Icons.swap_horizontal_circle_rounded),
+        label: 'Transfers'),
+    NavigationDestination(
         icon: Icon(Icons.groups_outlined),
         selectedIcon: Icon(Icons.groups_rounded),
         label: 'Players'),
@@ -59,6 +64,11 @@ class AppShell extends ConsumerWidget {
         bottomNavigationBar: NavigationBar(
           selectedIndex: shell.currentIndex,
           destinations: _destinations,
+          // Six destinations: on narrow phones only the selected label is
+          // shown so every icon keeps a comfortable touch target.
+          labelBehavior: MediaQuery.sizeOf(context).width < 380
+              ? NavigationDestinationLabelBehavior.onlyShowSelected
+              : NavigationDestinationLabelBehavior.alwaysShow,
           onDestinationSelected: (i) =>
               shell.goBranch(i, initialLocation: i == shell.currentIndex),
         ),

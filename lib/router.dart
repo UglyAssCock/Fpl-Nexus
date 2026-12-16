@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'features/account/accounts_screen.dart';
 import 'features/account/connect_screen.dart';
 import 'features/account/login_webview_screen.dart';
 import 'features/chips/chips_screen.dart';
@@ -21,6 +22,7 @@ import 'features/settings/legal_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/shell/app_shell.dart';
 import 'features/stats/stats_screen.dart';
+import 'features/table/league_table_screen.dart';
 import 'features/team/my_team_screen.dart';
 import 'features/transfers/transfers_screen.dart';
 import 'state/settings.dart';
@@ -59,6 +61,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(path: '/team', builder: (c, s) => const MyTeamScreen()),
           ]),
           StatefulShellBranch(routes: [
+            GoRoute(path: '/transfers', builder: (c, s) => const TransfersScreen()),
+          ]),
+          StatefulShellBranch(routes: [
             GoRoute(path: '/players', builder: (c, s) => const PlayersScreen()),
           ]),
           StatefulShellBranch(routes: [
@@ -88,9 +93,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
-          path: '/transfers',
+          path: '/table',
           parentNavigatorKey: rootNavigatorKey,
-          builder: (c, s) => const TransfersScreen()),
+          builder: (c, s) => const LeagueTableScreen()),
       GoRoute(
           path: '/leagues',
           parentNavigatorKey: rootNavigatorKey,
@@ -133,6 +138,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           path: '/connect',
           parentNavigatorKey: rootNavigatorKey,
           builder: (c, s) => const ConnectScreen()),
+      GoRoute(
+          path: '/accounts',
+          parentNavigatorKey: rootNavigatorKey,
+          builder: (c, s) => const AccountsScreen()),
       GoRoute(
           path: '/login',
           parentNavigatorKey: rootNavigatorKey,

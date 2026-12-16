@@ -45,18 +45,18 @@ void main() {
   });
 
   group('Navigation shell', () {
-    testWidgets('bottom navigation switches between the five sections', (tester) async {
+    testWidgets('bottom navigation switches between the six sections', (tester) async {
       final env = TestEnv();
       await env.pumpApp(tester);
       final nav = find.byType(NavigationBar);
       expect(nav, findsOneWidget);
-      for (final label in ['My Team', 'Players', 'Fixtures', 'More', 'Home']) {
+      for (final label in ['My Team', 'Transfers', 'Players', 'Fixtures', 'More', 'Home']) {
         await tester.tap(find.descendant(of: nav, matching: find.text(label)));
         await settle(tester);
       }
       await tester.tap(find.descendant(of: nav, matching: find.text('More')));
       await settle(tester);
-      for (final k in ['transfers', 'leagues', 'live', 'stats', 'history', 'settings']) {
+      for (final k in ['accounts', 'chips', 'leagues', 'table', 'live', 'stats', 'history', 'settings']) {
         await tester.scrollUntilVisible(find.byKey(Key('more_$k')), 200);
         expect(find.byKey(Key('more_$k')), findsOneWidget);
       }

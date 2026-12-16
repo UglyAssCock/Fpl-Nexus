@@ -9,10 +9,12 @@ import '../../data/models/bootstrap.dart';
 import '../../data/models/element_summary.dart';
 import '../../state/data_providers.dart';
 import '../../ui/theme/app_theme.dart';
-import '../../ui/widgets/charts.dart';
 import '../../ui/widgets/common.dart';
+import '../../ui/widgets/official_images.dart';
 import '../../ui/widgets/shirt.dart';
+import '../../ui/widgets/team_style.dart';
 import '../../ui/widgets/states.dart';
+import 'player_insights.dart';
 
 class PlayerDetailScreen extends ConsumerStatefulWidget {
   const PlayerDetailScreen({super.key, required this.playerId});
@@ -94,7 +96,13 @@ class _Body extends ConsumerWidget {
         children: [
           AppCard(
             child: Row(children: [
-              Shirt(teamShort: team?.shortName ?? '', goalkeeper: p.positionId == 1, size: 64),
+              PlayerPhoto(
+                playerCode: p.code,
+                tint: TeamStyle.of(team?.shortName ?? '').primary,
+                size: 84,
+                fallback: Shirt(
+                    teamShort: team?.shortName ?? '', goalkeeper: p.positionId == 1, size: 64),
+              ),
               const SizedBox(width: Gap.l),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -126,39 +134,52 @@ class _Body extends ConsumerWidget {
           ],
           const SectionHeader('Season stats', subtitle: 'Official FPL data'),
           AppCard(
-            child: _StatGrid(items: [
-              ('Total points', '${p.totalPoints}'),
-              ('Form', Fmt.dec(p.form)),
-              ('Pts / game', Fmt.dec(p.pointsPerGame)),
-              ('Selected by', Fmt.pct(p.selectedByPercent)),
-              ('Minutes', Fmt.number(p.minutes)),
-              ('Starts', '${p.starts}'),
-              ('Goals', '${p.goals}'),
-              ('Assists', '${p.assists}'),
-              ('Clean sheets', '${p.cleanSheets}'),
-              ('xG', Fmt.dec(p.expectedGoals, digits: 2)),
-              ('xA', Fmt.dec(p.expectedAssists, digits: 2)),
-              ('xGI', Fmt.dec(p.expectedGoalInvolvements, digits: 2)),
-              ('Bonus', '${p.bonus}'),
-              ('BPS', '${p.bps}'),
-              ('ICT index', Fmt.dec(p.ictIndex)),
-              if (p.positionId <= 2) ('Goals conceded', '${p.goalsConceded}'),
-              if (p.positionId == 1) ('Saves', '${p.saves}'),
-              ('Def. contrib.', '${p.defensiveContribution}'),
-              ('Yellow / red', '${p.yellowCards} / ${p.redCards}'),
-              ('Since start', '${p.costChangeStart >= 0 ? '+' : '-'}£${(p.costChangeStart.abs() / 10).toStringAsFixed(1)}m'),
+            padding: const EdgeInsets.all(Gap.s),
+            child: RankedStatGrid(bootstrap: bootstrap, player: p, items: [
+              RankedStat('Total points', '${p.totalPoints}', metric: (x) => x.totalPoints.toDouble()),
+              RankedStat('Form', Fmt.dec(p.form), metric: (x) => x.form, decimals: 1),
+              RankedStat('Pts / game', Fmt.dec(p.pointsPerGame), metric: (x) => x.pointsPerGame, decimals: 1),
+              RankedStat('Selected by', Fmt.pct(p.selectedByPercent), metric: (x) => x.selectedByPercent, decimals: 1),
+              RankedStat('Minutes', Fmt.number(p.minutes), metric: (x) => x.minutes.toDouble()),
+              RankedStat('Starts', '${p.starts}', metric: (x) => x.starts.toDouble()),
+              RankedStat('Goals', '${p.goals}', metric: (x) => x.goals.toDouble()),
+              RankedStat('Assists', '${p.assists}', metric: (x) => x.assists.toDouble()),
+              RankedStat('Clean sheets', '${p.cleanSheets}', metric: (x) => x.cleanSheets.toDouble()),
+              RankedStat('xG', Fmt.dec(p.expectedGoals, digits: 2), metric: (x) => x.expectedGoals, decimals: 2),
+              RankedStat('xA', Fmt.dec(p.expectedAssists, digits: 2), metric: (x) => x.expectedAssists, decimals: 2),
+              RankedStat('xGI', Fmt.dec(p.expectedGoalInvolvements, digits: 2), metric: (x) => x.expectedGoalInvolvements, decimals: 2),
+              RankedStat('Bonus', '${p.bonus}', metric: (x) => x.bonus.toDouble()),
+              RankedStat('BPS', '${p.bps}', metric: (x) => x.bps.toDouble()),
+              RankedStat('ICT index', Fmt.dec(p.ictIndex), metric: (x) => x.ictIndex, decimals: 1),
+              if (p.positionId <= 2) RankedStat('Goals conceded', '${p.goalsConceded}'),
+              if (p.positionId == 1) RankedStat('Saves', '${p.saves}', metric: (x) => x.saves.toDouble()),
+              RankedStat('Def. contrib.', '${p.defensiveContribution}', metric: (x) => x.defensiveContribution.toDouble()),
+              RankedStat('Yellow / red', '${p.yellowCards} / ${p.redCards}'),
+              RankedStat('Since start', '${p.costChangeStart >= 0 ? '+' : '-'}£${(p.costChangeStart.abs() / 10).toStringAsFixed(1)}m',
+                  metric: (x) => x.costChangeStart.toDouble() / 10, decimals: 1),
             ]),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 6, left: 4),
+            child: Text('Tap a stat to see how this player ranks in their position.',
+                style: TextStyle(fontSize: 11.5, color: c.muted)),
           ),
           const SectionHeader('Calculated metrics', subtitle: 'Derived by Nexus XI from official data'),
           AppCard(
             child: Column(children: [
-              _StatGrid(calculated: true, items: [
-                ('Pts per £1m', Fmt.dec(p.pointsPerMillion)),
-                ('Pts per 90', Fmt.dec(p.pointsPer90, digits: 2)),
-                ('xGI per 90', Fmt.dec(p.xgiPer90, digits: 2)),
-                ('G+A vs xGI', Fmt.dec(gi - p.expectedGoalInvolvements, digits: 2)),
-                ('Mins per start', p.starts == 0 ? '—' : (p.minutes / p.starts).toStringAsFixed(0)),
-                ('Net transfers (GW)', Fmt.compact(p.transfersInEvent - p.transfersOutEvent)),
+              RankedStatGrid(bootstrap: bootstrap, player: p, items: [
+                RankedStat('Pts per £1m', Fmt.dec(p.pointsPerMillion),
+                    metric: (x) => x.pointsPerMillion, decimals: 1, calculated: true),
+                RankedStat('Pts per 90', Fmt.dec(p.pointsPer90, digits: 2),
+                    metric: (x) => x.minutes < 270 ? 0 : x.pointsPer90, decimals: 2, calculated: true),
+                RankedStat('xGI per 90', Fmt.dec(p.xgiPer90, digits: 2),
+                    metric: (x) => x.minutes < 270 ? 0 : x.xgiPer90, decimals: 2, calculated: true),
+                RankedStat('G+A vs xGI', Fmt.dec(gi - p.expectedGoalInvolvements, digits: 2),
+                    metric: (x) => x.goals + x.assists - x.expectedGoalInvolvements, decimals: 2, calculated: true),
+                RankedStat('Mins per start', p.starts == 0 ? '—' : (p.minutes / p.starts).toStringAsFixed(0),
+                    calculated: true),
+                RankedStat('Net transfers (GW)', Fmt.compact(p.transfersInEvent - p.transfersOutEvent),
+                    metric: (x) => (x.transfersInEvent - x.transfersOutEvent).toDouble(), calculated: true),
               ]),
               const DataSourceNote(),
             ]),
@@ -185,31 +206,6 @@ class _Body extends ConsumerWidget {
   }
 }
 
-class _StatGrid extends StatelessWidget {
-  const _StatGrid({required this.items, this.calculated = false});
-  final List<(String, String)> items;
-  final bool calculated;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, box) {
-      final cols = box.maxWidth > 420 ? 4 : 3;
-      final w = (box.maxWidth - (cols - 1) * Gap.m) / cols;
-      return Wrap(
-        spacing: Gap.m,
-        runSpacing: Gap.l,
-        children: [
-          for (final it in items)
-            SizedBox(
-              width: w,
-              child: StatTile(label: it.$1, value: it.$2, calculated: calculated),
-            ),
-        ],
-      );
-    });
-  }
-}
-
 class _SummarySections extends StatelessWidget {
   const _SummarySections({required this.bootstrap, required this.summary});
   final Bootstrap bootstrap;
@@ -220,9 +216,6 @@ class _SummarySections extends StatelessWidget {
     final c = AppColors.of(context);
     final upcoming = summary.fixtures.take(6).toList();
     final recent = summary.history.reversed.take(6).toList();
-    final chartData = summary.history.length > 12
-        ? summary.history.sublist(summary.history.length - 12)
-        : summary.history;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const SectionHeader('Upcoming fixtures'),
       if (upcoming.isEmpty)
@@ -232,7 +225,11 @@ class _SummarySections extends StatelessWidget {
           padding: const EdgeInsets.all(Gap.m),
           child: Column(children: [
             for (final f in upcoming)
-              Padding(
+              InkWell(
+                key: Key('fixture_${f.id}'),
+                borderRadius: BorderRadius.circular(Gap.radiusS),
+                onTap: () => showOpponentSheet(context, bootstrap, f),
+                child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 5),
                 child: Row(children: [
                   SizedBox(
@@ -251,19 +248,15 @@ class _SummarySections extends StatelessWidget {
                   FdrChip(label: '${f.difficulty}', difficulty: f.difficulty, width: 28),
                 ]),
               ),
+              ),
           ]),
         ),
-      if (chartData.isNotEmpty) ...[
-        const SectionHeader('Points per gameweek'),
-        AppCard(
-          padding: const EdgeInsets.fromLTRB(Gap.s, Gap.l, Gap.l, Gap.s),
-          child: BarSeriesChart(
-            values: [for (final h in chartData) (h.round, h.totalPoints.toDouble())],
-          ),
-        ),
+      if (summary.history.isNotEmpty) ...[
+        const SectionHeader('Performance', subtitle: 'Official FPL gameweek data'),
+        PerformanceExplorer(bootstrap: bootstrap, history: summary.history),
       ],
       if (recent.isNotEmpty) ...[
-        const SectionHeader('Recent performances'),
+        const SectionHeader('Recent performances', subtitle: 'Tap a row for the full breakdown'),
         AppCard(
           padding: EdgeInsets.zero,
           child: SingleChildScrollView(
@@ -274,6 +267,7 @@ class _SummarySections extends StatelessWidget {
               dataRowMaxHeight: 42,
               columnSpacing: 18,
               headingTextStyle: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: c.muted),
+              showCheckboxColumn: false,
               columns: const [
                 DataColumn(label: Text('GW')),
                 DataColumn(label: Text('OPP')),
@@ -288,7 +282,7 @@ class _SummarySections extends StatelessWidget {
               ],
               rows: [
                 for (final h in recent)
-                  DataRow(cells: [
+                  DataRow(onSelectChanged: (_) => showGwBreakdown(context, bootstrap, h), cells: [
                     DataCell(Text('${h.round}')),
                     DataCell(Text(
                         '${bootstrap.teamShort(h.opponent)} (${h.wasHome ? 'H' : 'A'}) ${h.teamHScore ?? '-'}-${h.teamAScore ?? '-'}')),
