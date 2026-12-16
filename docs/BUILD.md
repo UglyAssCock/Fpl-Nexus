@@ -4,7 +4,7 @@
 * Flutter **3.50+** (Dart 3.14+)
 * Android SDK with **platform 37** and build-tools 36 (`compileSdk = 37`,
   `targetSdk = 36`, `minSdk = 24`)
-* JDK 17 or newer
+* JDK 21 or newer
 
 ```bash
 flutter pub get

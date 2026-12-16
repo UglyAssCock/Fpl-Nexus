@@ -35,7 +35,7 @@ flutter build apk --release       # see docs/BUILD.md for signing
 flutter build appbundle --release
 ```
 
-Requirements: Flutter 3.50+ (Dart 3.14+), Android SDK with platform 37, JDK 17+.
+Requirements: Flutter 3.50+ (Dart 3.14+), Android SDK with platform 37, JDK 21+.
 
 ## Highlights
 
