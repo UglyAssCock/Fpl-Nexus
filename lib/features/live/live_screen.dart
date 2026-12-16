@@ -75,7 +75,9 @@ class _LiveBodyState extends ConsumerState<_LiveBody> {
     _timer?.cancel();
     final s = ref.read(settingsProvider);
     if (!s.autoRefreshLive) return;
-    _timer = Timer.periodic(Duration(seconds: s.liveRefreshSeconds.clamp(30, 600)), (_) {
+    // Data saver never polls more often than every 2 minutes.
+    final seconds = s.dataSaver ? s.liveRefreshSeconds.clamp(120, 600) : s.liveRefreshSeconds.clamp(30, 600);
+    _timer = Timer.periodic(Duration(seconds: seconds), (_) {
       final fixtures = ref.read(fixturesProvider).value?.data ?? const <Fixture>[];
       final anyLive = fixtures.any((f) => f.event == widget.gw && f.isLive);
       // Only poll while matches are in progress — no wasted requests.

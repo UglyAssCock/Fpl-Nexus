@@ -5,6 +5,7 @@ import '../core/cache/cache_store.dart';
 import '../core/network/api_client.dart';
 import '../core/storage/secure_store.dart';
 import '../core/storage/settings_store.dart';
+import 'settings.dart';
 import '../data/repositories/fpl_repository.dart';
 
 /// Platform singletons. Overridden in `main()` once storage is opened, and
@@ -25,5 +26,8 @@ final apiClientProvider = Provider<ApiClient>((ref) {
   return ApiClient(tokenProvider: auth.accessToken);
 });
 
-final repositoryProvider = Provider<FplRepository>((ref) =>
-    FplRepository(ref.watch(apiClientProvider), ref.watch(cacheStoreProvider)));
+final repositoryProvider = Provider<FplRepository>((ref) {
+  final saver = ref.watch(settingsProvider.select((s) => s.dataSaver));
+  return FplRepository(ref.watch(apiClientProvider), ref.watch(cacheStoreProvider),
+      ttlScale: saver ? 3 : 1);
+});

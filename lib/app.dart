@@ -7,6 +7,7 @@ import 'ads/ad_providers.dart';
 import 'core/config/app_config.dart';
 import 'notifications/reminder_sync.dart';
 import 'router.dart';
+import 'state/refreshers.dart';
 import 'state/settings.dart';
 import 'ui/theme/app_theme.dart';
 
@@ -34,6 +35,10 @@ class _NexusAppState extends ConsumerState<NexusApp> {
       final done = ref.read(settingsProvider).onboardingDone;
       ads.appReady = done;
       if (done) unawaited(ads.initialise());
+      final s = ref.read(settingsProvider);
+      // Fetch fresh core data on launch (skipped by data saver; cached data
+      // is shown meanwhile and kept if the network is unavailable).
+      if (done && s.refreshOnLaunch && !s.dataSaver) unawaited(Refresh.core(ref));
     });
   }
 

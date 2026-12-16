@@ -291,7 +291,7 @@ class SettingsScreen extends ConsumerWidget {
               SwitchListTile(
                 secondary: const Icon(Icons.data_saver_on_rounded),
                 title: const Text('Data saver'),
-                subtitle: const Text('Prefer cached data and refresh less often'),
+                subtitle: const Text('Keep cached data 3× longer, refresh live scores at most every 2 min, skip refresh on launch'),
                 value: s.dataSaver,
                 onChanged: (v) => n.update((x) => x.copyWith(dataSaver: v)),
               ),

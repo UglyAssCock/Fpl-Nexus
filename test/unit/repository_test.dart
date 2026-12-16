@@ -134,6 +134,19 @@ void main() {
     });
   });
 
+  test('data saver keeps cached data longer', () async {
+    await repo.bootstrap();
+    // Age the cache entry past the normal TTL but within 3x.
+    final entry = (await cache.read('/bootstrap-static/'))!;
+    await cache.write('/bootstrap-static/', entry.body,
+        at: DateTime.now().subtract(CachePolicy.bootstrap * 2));
+    final saver = FplRepository(api, cache, ttlScale: 3);
+    await saver.bootstrap();
+    expect(http.requests, hasLength(1), reason: 'data saver served the aged cache');
+    await repo.bootstrap();
+    expect(http.requests, hasLength(2), reason: 'normal mode refetches stale data');
+  });
+
   test('clearCache empties the store', () async {
     await repo.bootstrap();
     expect(await cache.sizeBytes(), greaterThan(0));

@@ -51,7 +51,11 @@ class CachePolicy {
 /// fresh cache → served directly; otherwise network; on network failure the
 /// last cached copy is served with `offline: true`.
 class FplRepository {
-  FplRepository(this._api, this._cache);
+  FplRepository(this._api, this._cache, {this.ttlScale = 1});
+
+  /// Multiplies every cache lifetime. Data saver uses a larger value so
+  /// cached responses are reused for longer.
+  final int ttlScale;
 
   final ApiClient _api;
   final CacheStore _cache;
@@ -76,7 +80,7 @@ class FplRepository {
             ? path
             : '$path?${Uri(queryParameters: query.map((k, v) => MapEntry(k, '$v'))).query}');
     final cached = await _cache.read(key);
-    if (!force && cached != null && cached.age < ttl) {
+    if (!force && cached != null && cached.age < ttl * ttlScale) {
       try {
         return Fetched(await _parse(cached.body, parse, parseInBackground),
             cached.fetchedAt);
