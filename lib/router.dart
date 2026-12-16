@@ -8,9 +8,15 @@ import 'features/account/login_webview_screen.dart';
 import 'features/chips/chips_screen.dart';
 import 'features/compare/compare_screen.dart';
 import 'features/fixtures/fixtures_screen.dart';
+import 'features/fixtures/match_screen.dart';
+import 'features/gameweek/gameweek_summary_screen.dart';
 import 'features/history/history_screen.dart';
+import 'features/insights/insights_screens.dart';
+import 'features/insights/price_changes_screen.dart';
 import 'features/home/home_screen.dart';
+import 'features/leagues/cups.dart';
 import 'features/leagues/league_screen.dart';
+import 'features/leagues/managers_compare_screen.dart';
 import 'features/leagues/leagues_screen.dart';
 import 'features/leagues/manager_screen.dart';
 import 'features/live/live_screen.dart';
@@ -106,6 +112,61 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (c, s) => LeagueScreen(
           leagueId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0,
           h2h: s.uri.queryParameters['type'] == 'h2h',
+        ),
+      ),
+      GoRoute(
+          path: '/prices',
+          parentNavigatorKey: rootNavigatorKey,
+          builder: (c, s) => const PriceChangesScreen()),
+      GoRoute(
+          path: '/injuries',
+          parentNavigatorKey: rootNavigatorKey,
+          builder: (c, s) => const InjuriesScreen()),
+      GoRoute(
+        path: '/injuries/:team',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (c, s) => TeamInjuriesScreen(teamId: int.tryParse(s.pathParameters['team'] ?? '') ?? 0),
+      ),
+      GoRoute(
+          path: '/new-players',
+          parentNavigatorKey: rootNavigatorKey,
+          builder: (c, s) => const NewPlayersScreen()),
+      GoRoute(
+          path: '/most-valuable',
+          parentNavigatorKey: rootNavigatorKey,
+          builder: (c, s) => const MostValuableScreen()),
+      GoRoute(
+          path: '/best-leagues',
+          parentNavigatorKey: rootNavigatorKey,
+          builder: (c, s) => const BestLeaguesScreen()),
+      GoRoute(
+          path: '/set-pieces',
+          parentNavigatorKey: rootNavigatorKey,
+          builder: (c, s) => const SetPiecesScreen()),
+      GoRoute(
+        path: '/gameweek',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (c, s) => GameweekSummaryScreen(initialGw: int.tryParse(s.uri.queryParameters['gw'] ?? '')),
+      ),
+      GoRoute(
+        path: '/match/:id',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (c, s) => MatchScreen(fixtureId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0),
+      ),
+      GoRoute(
+        path: '/cup/:id',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (c, s) => CupScreen(
+          cupId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0,
+          name: s.uri.queryParameters['name'] ?? 'Cup',
+        ),
+      ),
+      GoRoute(
+        path: '/managers/compare',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (c, s) => ManagersCompareScreen(
+          ids: (s.uri.queryParameters['ids'] ?? '').split(',').map(int.tryParse).whereType<int>().toList(),
+          gw: int.tryParse(s.uri.queryParameters['gw'] ?? ''),
         ),
       ),
       GoRoute(

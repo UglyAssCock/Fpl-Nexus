@@ -6,7 +6,10 @@
 class AppConfig {
   AppConfig._();
 
-  static const String appName = 'Nexus XI';
+  static const String appName = 'Fantasy Football League (FPL)';
+
+  /// Short form for tight spaces (stickers, tooltips).
+  static const String shortName = 'FFL';
   static const String tagline = 'Your fantasy football command centre';
 
   /// Android application ID. Must match `applicationId` in
@@ -63,6 +66,9 @@ class FplEndpoints {
   static String eventLive(int gw) => '/event/$gw/live/';
   static const String eventStatus = '/event-status/';
   static String dreamTeam(int gw) => '/dream-team/$gw/';
+  static const String dreamTeamSeason = '/dream-team/';
+  static const String mostValuableTeams = '/stats/most-valuable-teams/';
+  static const String bestLeagues = '/stats/best-classic-private-leagues/';
   static String entry(int id) => '/entry/$id/';
   static String entryHistory(int id) => '/entry/$id/history/';
   static String entryTransfers(int id) => '/entry/$id/transfers/';

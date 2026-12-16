@@ -175,7 +175,7 @@ class _LeagueTableViewState extends State<LeagueTableView>
         const SizedBox(height: Gap.s),
         const DataSourceNote(
           text:
-              'Calculated by Nexus XI from official FPL match results (sorted by points, '
+              'Calculated by this app from official FPL match results (sorted by points, '
               'goal difference, then goals scored). Points deductions and head-to-head '
               'tie-breaks are not applied, so it can differ from the official table.',
         ),

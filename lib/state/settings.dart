@@ -14,7 +14,7 @@ class AppSettings {
     this.onboardingDone = false,
     this.exitConfirmation = true,
     this.notifyDeadline = false,
-    this.deadlineLeadMinutes = 120,
+    this.deadlineLeads = defaultDeadlineLeads,
     this.notifyKickoff = false,
     this.notifyFavouriteOnly = true,
     this.notifyResults = false,
@@ -30,7 +30,12 @@ class AppSettings {
   final bool onboardingDone;
   final bool exitConfirmation;
   final bool notifyDeadline;
-  final int deadlineLeadMinutes;
+  /// Minutes before each deadline. 1440 (24 h) and 120 (2 h) are the
+  /// presets; any other value is a user-chosen custom reminder.
+  final List<int> deadlineLeads;
+  static const defaultDeadlineLeads = [1440, 120];
+  List<int> get customDeadlineLeads =>
+      deadlineLeads.where((m) => m != 1440 && m != 120).toList()..sort();
   final bool notifyKickoff;
   final bool notifyFavouriteOnly;
   final bool notifyResults;
@@ -49,7 +54,7 @@ class AppSettings {
     bool? onboardingDone,
     bool? exitConfirmation,
     bool? notifyDeadline,
-    int? deadlineLeadMinutes,
+    List<int>? deadlineLeads,
     bool? notifyKickoff,
     bool? notifyFavouriteOnly,
     bool? notifyResults,
@@ -65,7 +70,7 @@ class AppSettings {
         onboardingDone: onboardingDone ?? this.onboardingDone,
         exitConfirmation: exitConfirmation ?? this.exitConfirmation,
         notifyDeadline: notifyDeadline ?? this.notifyDeadline,
-        deadlineLeadMinutes: deadlineLeadMinutes ?? this.deadlineLeadMinutes,
+        deadlineLeads: deadlineLeads ?? this.deadlineLeads,
         notifyKickoff: notifyKickoff ?? this.notifyKickoff,
         notifyFavouriteOnly: notifyFavouriteOnly ?? this.notifyFavouriteOnly,
         notifyResults: notifyResults ?? this.notifyResults,
@@ -89,7 +94,7 @@ class AppSettings {
       onboardingDone: s.get<bool>(_K.onboarding) ?? d.onboardingDone,
       exitConfirmation: s.get<bool>(_K.exit) ?? d.exitConfirmation,
       notifyDeadline: s.get<bool>(_K.nDeadline) ?? d.notifyDeadline,
-      deadlineLeadMinutes: s.get<int>(_K.nLead) ?? d.deadlineLeadMinutes,
+      deadlineLeads: _leads(s),
       notifyKickoff: s.get<bool>(_K.nKickoff) ?? d.notifyKickoff,
       notifyFavouriteOnly: s.get<bool>(_K.nFav) ?? d.notifyFavouriteOnly,
       notifyResults: s.get<bool>(_K.nResults) ?? d.notifyResults,
@@ -101,6 +106,19 @@ class AppSettings {
     );
   }
 
+  static List<int> _leads(KeyValueStore s) {
+    final raw = s.get<String>(_K.nLeads);
+    if (raw != null) {
+      return [
+        for (final p in raw.split(','))
+          if (int.tryParse(p) case final v? when v > 0) v
+      ];
+    }
+    // Before multi-reminders there was a single lead time: keep it.
+    final old = s.get<int>(_K.nLead);
+    return {...defaultDeadlineLeads, ?old}.toList();
+  }
+
   Future<void> save(KeyValueStore s) async {
     await s.set(_K.theme, ThemeMode.values.indexOf(themeMode));
     await s.set(_K.accent, accent.index);
@@ -108,7 +126,7 @@ class AppSettings {
     await s.set(_K.onboarding, onboardingDone);
     await s.set(_K.exit, exitConfirmation);
     await s.set(_K.nDeadline, notifyDeadline);
-    await s.set(_K.nLead, deadlineLeadMinutes);
+    await s.set(_K.nLeads, ({...deadlineLeads}.toList()..sort()).join(','));
     await s.set(_K.nKickoff, notifyKickoff);
     await s.set(_K.nFav, notifyFavouriteOnly);
     await s.set(_K.nResults, notifyResults);
@@ -128,6 +146,7 @@ abstract final class _K {
   static const exit = 'exit_confirmation';
   static const nDeadline = 'notify_deadline';
   static const nLead = 'notify_deadline_lead';
+  static const nLeads = 'notify_deadline_leads';
   static const nKickoff = 'notify_kickoff';
   static const nFav = 'notify_fav_only';
   static const nResults = 'notify_results';

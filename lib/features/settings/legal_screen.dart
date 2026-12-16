@@ -29,7 +29,7 @@ class LegalScreen extends StatelessWidget {
           if (doc == 'about') ...[
             const Center(child: BrandMark(size: 72)),
             const SizedBox(height: Gap.m),
-            Center(child: Text(AppConfig.appName, style: t.headlineSmall)),
+            Center(child: Text(AppConfig.appName, textAlign: TextAlign.center, style: t.headlineSmall)),
             Center(child: Text(AppConfig.tagline, style: TextStyle(color: c.muted))),
             const SizedBox(height: Gap.xl),
           ],

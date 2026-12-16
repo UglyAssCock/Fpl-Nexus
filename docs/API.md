@@ -1,4 +1,4 @@
-# FPL API reference (as used by Nexus XI)
+# FPL API reference (as used by Fantasy Football League (FPL))
 
 FPL has no officially documented API. These are the endpoints the official web game
 uses, which were verified live while building the app. Every path is defined once,
@@ -54,7 +54,7 @@ Connect:
 * Public web client: `bfcbaf69-aade-4c1b-8f00-c1cb8a193030` (override with
   `--dart-define=PL_OIDC_CLIENT_ID=` if it changes)
 
-How Nexus XI signs in:
+How Fantasy Football League (FPL) signs in:
 1. The official sign-in page is opened in a web view. Navigation is restricted to
    `*.premierleague.com` over HTTPS.
 2. The user signs in **on that official page**. The app does not read form fields

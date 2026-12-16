@@ -1,8 +1,8 @@
-# Nexus XI — Privacy Policy
+# Fantasy Football League (FPL) — Privacy Policy
 
 _Last updated: [DATE]_ · Developer: [YOUR NAME / COMPANY] · Contact: [YOUR SUPPORT EMAIL]
 
-Nexus XI ("the app") is an independent third-party application and is not affiliated with, endorsed by, or associated with the Premier League or Fantasy Premier League.
+Fantasy Football League (FPL) ("the app") is an independent third-party application and is not affiliated with, endorsed by, or associated with the Premier League or Fantasy Premier League.
 
 ## Summary
 The app has no servers of its own. Your data stays on your device and is exchanged

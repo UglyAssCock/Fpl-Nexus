@@ -11,7 +11,7 @@ import '../data/models/fixture.dart';
 class ReminderPrefs {
   const ReminderPrefs({
     required this.deadline,
-    required this.deadlineLeadMinutes,
+    required this.deadlineLeads,
     required this.kickoff,
     required this.favouriteOnly,
     required this.wrapUp,
@@ -19,13 +19,14 @@ class ReminderPrefs {
   });
 
   final bool deadline;
-  final int deadlineLeadMinutes;
+  /// Minutes before each deadline to remind (e.g. 1440 = 24 h, 120 = 2 h).
+  final List<int> deadlineLeads;
   final bool kickoff;
   final bool favouriteOnly;
   final bool wrapUp;
   final int? favouriteTeamId;
 
-  bool get any => deadline || kickoff || wrapUp;
+  bool get any => (deadline && deadlineLeads.isNotEmpty) || kickoff || wrapUp;
 }
 
 /// A reminder to schedule. Pure data so the planning logic is testable.
@@ -93,6 +94,12 @@ class NotificationService {
     return granted ?? true;
   }
 
+  static String leadLabel(int m) => m % 60 == 0
+      ? '${m ~/ 60} h'
+      : m > 60
+          ? '${m ~/ 60} h ${m % 60} min'
+          : '$m min';
+
   /// Builds the reminder list from official deadlines and kickoff times.
   @visibleForTesting
   static List<PlannedReminder> plan({
@@ -108,19 +115,21 @@ class NotificationService {
       final upcoming = bootstrap.events
           .where((e) => e.deadline != null && e.deadline!.isAfter(t))
           .take(3);
+      final leads = {...prefs.deadlineLeads}.where((m) => m > 0).toList()..sort();
       for (final e in upcoming) {
-        final at = e.deadline!.subtract(Duration(minutes: prefs.deadlineLeadMinutes));
-        if (at.isBefore(t)) continue;
-        final lead = prefs.deadlineLeadMinutes >= 60
-            ? '${prefs.deadlineLeadMinutes ~/ 60} h'
-            : '${prefs.deadlineLeadMinutes} min';
-        out.add(PlannedReminder(
-          1000 + e.id,
-          at,
-          '${e.name} deadline in $lead',
-          'Deadline ${Fmt.dateTime(e.deadline)}. Check your transfers, captain and bench.',
-          _chDeadline.id,
-        ));
+        for (var i = 0; i < leads.length && i < 20; i++) {
+          final m = leads[i];
+          final at = e.deadline!.subtract(Duration(minutes: m));
+          if (at.isBefore(t)) continue;
+          out.add(PlannedReminder(
+            // 1000 + gw for the first lead keeps ids stable across versions.
+            i == 0 ? 1000 + e.id : 10000 + e.id * 20 + i,
+            at,
+            '${e.name} deadline in ${leadLabel(m)}',
+            'Deadline ${Fmt.dateTime(e.deadline)}. Check your transfers, captain and bench.',
+            _chDeadline.id,
+          ));
+        }
       }
     }
 

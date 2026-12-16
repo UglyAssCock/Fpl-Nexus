@@ -48,3 +48,18 @@ These are honest limits of what FPL makes possible, not missing work.
     results (points, goal difference, goals scored). Points deductions and
     head-to-head tie-breaks are not known to FPL, so in rare cases it can differ
     from the official table; it is marked **calc** in the app.
+14. **No native password form, by design.** Sign-in and account creation happen
+    inside the app, but on the official Premier League form shown in a secure web
+    view: the app opens that form directly and never sees your password. There is
+    no public API for signing in or registering with a password, and asking for an
+    FPL password in an app-made form would expose it, so the app does not do that.
+15. **Head to head covers this season only.** FPL publishes the current season's
+    fixtures only, so earlier meetings between clubs cannot be shown. Possession and
+    shots are not published by FPL either.
+16. **Line-ups are built from the live feed.** Players who featured are shown with
+    their minutes; unused substitutes are not published by FPL.
+17. **League analysis is limited to the top 50 loaded managers.** Combined months,
+    rank movement and the race need one history request per manager, so they use
+    the first 50 managers of a league to stay within FPL's rate limits.
+18. **Price predictions are FPL's own projections.** They can change during the day
+    and FPL can lock prices; they are a guide, not a guarantee.

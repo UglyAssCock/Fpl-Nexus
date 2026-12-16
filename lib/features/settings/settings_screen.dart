@@ -208,19 +208,45 @@ class SettingsScreen extends ConsumerWidget {
                 key: const Key('notify_deadline'),
                 secondary: const Icon(Icons.alarm_rounded),
                 title: const Text('Deadline reminders'),
-                subtitle: Text('${_lead(s.deadlineLeadMinutes)} before each deadline'),
+                subtitle: Text(s.deadlineLeads.isEmpty
+                    ? 'No reminder times selected'
+                    : '${(s.deadlineLeads.toList()..sort((a, b) => b.compareTo(a))).map(_lead).join(' · ')} before each deadline'),
                 value: s.notifyDeadline,
                 onChanged: (v) => enableNotify((x) => x.copyWith(notifyDeadline: v), v),
               ),
               if (s.notifyDeadline)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(Gap.l, 0, Gap.l, Gap.m),
-                  child: Wrap(spacing: Gap.s, children: [
-                    for (final m in const [30, 60, 120, 240, 1440])
-                      ChoiceChip(
-                        label: Text(_lead(m)),
-                        selected: s.deadlineLeadMinutes == m,
-                        onSelected: (_) => n.update((x) => x.copyWith(deadlineLeadMinutes: m)),
+                  child: Wrap(spacing: Gap.s, runSpacing: Gap.xs, children: [
+                    for (final m in AppSettings.defaultDeadlineLeads)
+                      FilterChip(
+                        key: Key('lead_$m'),
+                        label: Text('${_lead(m)} before'),
+                        selected: s.deadlineLeads.contains(m),
+                        onSelected: (on) => n.update((x) => x.copyWith(
+                            deadlineLeads: on
+                                ? [...x.deadlineLeads, m]
+                                : x.deadlineLeads.where((v) => v != m).toList())),
+                      ),
+                    for (final m in s.customDeadlineLeads)
+                      InputChip(
+                        key: Key('lead_custom_$m'),
+                        label: Text('${_lead(m)} before'),
+                        selected: true,
+                        onDeleted: () => n.update((x) => x.copyWith(
+                            deadlineLeads: x.deadlineLeads.where((v) => v != m).toList())),
+                      ),
+                    if (s.customDeadlineLeads.length < 5)
+                      ActionChip(
+                        key: const Key('lead_add_custom'),
+                        avatar: const Icon(Icons.add_alarm_rounded, size: 18),
+                        label: const Text('Custom'),
+                        onPressed: () async {
+                          final h = await _pickHours(context);
+                          if (h == null) return;
+                          await n.update((x) => x.copyWith(
+                              deadlineLeads: {...x.deadlineLeads, h * 60}.toList()));
+                        },
                       ),
                   ]),
                 ),
@@ -434,11 +460,53 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  static String _lead(int m) => m >= 1440
-      ? '${m ~/ 1440} day'
+  static String _lead(int m) => m % 1440 == 0 && m > 1440
+      ? '${m ~/ 1440} days'
       : m >= 60
-          ? '${m ~/ 60} h'
+          ? '${m ~/ 60} h${m % 60 == 0 ? '' : ' ${m % 60} min'}'
           : '$m min';
+
+  /// Asks for a custom reminder: whole hours before the deadline (1–72).
+  static Future<int?> _pickHours(BuildContext context) {
+    var hours = 6;
+    return showDialog<int>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, set) => AlertDialog(
+          title: const Text('Custom reminder'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text('$hours hour${hours == 1 ? '' : 's'} before the deadline',
+                key: const Key('custom_hours_label'),
+                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+            Slider(
+              key: const Key('custom_hours_slider'),
+              value: hours.toDouble(),
+              min: 1,
+              max: 72,
+              divisions: 71,
+              label: '$hours h',
+              onChanged: (v) => set(() => hours = v.round()),
+            ),
+            Wrap(spacing: 6, children: [
+              for (final q in const [1, 3, 6, 12, 36, 48])
+                ChoiceChip(
+                  label: Text('$q h'),
+                  selected: hours == q,
+                  onSelected: (_) => set(() => hours = q),
+                ),
+            ]),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            FilledButton(
+                key: const Key('custom_hours_save'),
+                onPressed: () => Navigator.pop(ctx, hours),
+                child: const Text('Add reminder')),
+          ],
+        ),
+      ),
+    );
+  }
 
   static Future<bool> _confirm(BuildContext context, String title, String body, String action) async {
     final r = await showDialog<bool>(

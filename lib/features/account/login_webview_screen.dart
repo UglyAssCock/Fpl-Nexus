@@ -41,6 +41,26 @@ const _tokenProbeJs = r'''
 })();
 ''';
 
+/// On the FPL game page (never the login domain): opens the official
+/// sign-in so the user lands straight on the Premier League form instead
+/// of the FPL home page. Returns 'clicked' when a sign-in control was found.
+const _openLoginJs = r'''
+(function () {
+  var els = Array.prototype.slice.call(document.querySelectorAll('a,button'));
+  var re = /^\s*(sign in|log in|login)\s*$/i;
+  for (var i = 0; i < els.length; i++) {
+    var t = (els[i].innerText || els[i].textContent || '').trim();
+    var h = (els[i].getAttribute('href') || '');
+    if (re.test(t) || /\/login/i.test(h)) { els[i].click(); return 'clicked'; }
+  }
+  return '';
+})();
+''';
+
+/// Whether the web view should help the user to the sign-in or the
+/// registration part of the official Premier League account page.
+enum LoginMode { signIn, signUp }
+
 /// Official Premier League sign-in inside a web view.
 ///
 /// The user types their credentials into the **official** login page; this
@@ -49,7 +69,8 @@ const _tokenProbeJs = r'''
 /// the resulting OAuth tokens are read from the FPL page and saved to
 /// encrypted storage.
 class LoginWebViewScreen extends ConsumerStatefulWidget {
-  const LoginWebViewScreen({super.key});
+  const LoginWebViewScreen({super.key, this.mode = LoginMode.signIn});
+  final LoginMode mode;
 
   @override
   ConsumerState<LoginWebViewScreen> createState() => _LoginWebViewScreenState();
@@ -62,6 +83,13 @@ class _LoginWebViewScreenState extends ConsumerState<LoginWebViewScreen> {
   String _host = '';
   bool _completing = false;
   String? _error;
+  late LoginMode _mode = widget.mode;
+
+  /// Covers the FPL home page while the app opens the official form, so
+  /// the user goes straight to the sign-in fields.
+  bool _opening = true;
+  int _openTries = 0;
+  Timer? _reveal;
 
   @override
   void initState() {
@@ -75,6 +103,7 @@ class _LoginWebViewScreenState extends ConsumerState<LoginWebViewScreen> {
         onPageFinished: (url) {
           _onUrl(url);
           _probe();
+          _openOfficialForm();
         },
         onNavigationRequest: (req) {
           final uri = Uri.tryParse(req.url);
@@ -91,11 +120,35 @@ class _LoginWebViewScreenState extends ConsumerState<LoginWebViewScreen> {
       if (mounted) _controller.loadRequest(Uri.parse(PlAuthConfig.loginStartUrl));
     });
     _poll = Timer.periodic(const Duration(milliseconds: 1500), (_) => _probe());
+    // Never hide the page for long: if the form does not open, show it.
+    _reveal = Timer(const Duration(seconds: 8), () {
+      if (mounted) setState(() => _opening = false);
+    });
   }
 
   void _onUrl(String? url) {
     final h = Uri.tryParse(url ?? '')?.host ?? '';
-    if (h != _host && mounted) setState(() => _host = h);
+    if (h != _host && mounted) {
+      setState(() {
+        _host = h;
+        // Reached the official login page: show it.
+        if (h != 'fantasy.premierleague.com' && h.isNotEmpty) _opening = false;
+      });
+    }
+  }
+
+  Future<void> _openOfficialForm() async {
+    if (!_opening || _completing || _host != 'fantasy.premierleague.com' || _openTries >= 4) return;
+    _openTries++;
+    try {
+      final r = await _controller.runJavaScriptReturningResult(_openLoginJs);
+      if (!'$r'.contains('clicked')) {
+        // The page may still be rendering; retry shortly.
+        Future.delayed(const Duration(milliseconds: 900), _openOfficialForm);
+      }
+    } catch (_) {
+      if (mounted) setState(() => _opening = false);
+    }
   }
 
   Future<void> _probe() async {
@@ -137,6 +190,7 @@ class _LoginWebViewScreenState extends ConsumerState<LoginWebViewScreen> {
   @override
   void dispose() {
     _poll?.cancel();
+    _reveal?.cancel();
     super.dispose();
   }
 
@@ -147,10 +201,24 @@ class _LoginWebViewScreenState extends ConsumerState<LoginWebViewScreen> {
     return ProtectedFlow(
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Premier League sign-in'),
+          title: Text(_mode == LoginMode.signIn ? 'Sign in' : 'Create account'),
           bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(30),
+            preferredSize: const Size.fromHeight(82),
             child: Column(children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Gap.l, 0, Gap.l, Gap.s),
+                child: SegmentedButton<LoginMode>(
+                  key: const Key('login_mode'),
+                  showSelectedIcon: false,
+                  segments: const [
+                    ButtonSegment(value: LoginMode.signIn, label: Text('Sign in'), icon: Icon(Icons.login_rounded)),
+                    ButtonSegment(
+                        value: LoginMode.signUp, label: Text('Create account'), icon: Icon(Icons.person_add_rounded)),
+                  ],
+                  selected: {_mode},
+                  onSelectionChanged: (v) => setState(() => _mode = v.first),
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Gap.l),
                 child: Row(children: [
@@ -180,6 +248,23 @@ class _LoginWebViewScreenState extends ConsumerState<LoginWebViewScreen> {
         ),
         body: Stack(children: [
           WebViewWidget(controller: _controller),
+          if (_opening && !_completing)
+            Container(
+              key: const Key('login_opening'),
+              color: Theme.of(context).colorScheme.surface,
+              alignment: Alignment.center,
+              padding: const EdgeInsets.all(Gap.xl),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                const CircularProgressIndicator(),
+                const SizedBox(height: Gap.l),
+                Text(
+                    _mode == LoginMode.signIn
+                        ? 'Opening secure Premier League sign-in…'
+                        : 'Opening secure Premier League registration…',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontWeight: FontWeight.w800)),
+              ]),
+            ),
           if (_completing)
             Container(
               color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
@@ -197,7 +282,9 @@ class _LoginWebViewScreenState extends ConsumerState<LoginWebViewScreen> {
             color: Theme.of(context).colorScheme.surface,
             child: Text(
               _error ??
-                  'Sign in on the official page above. ${AppConfig.appName} never sees your password — only a secure session token is stored on this device.',
+                  (_mode == LoginMode.signIn
+                      ? 'Enter your Premier League email and password in the secure form above (${_host.isEmpty ? 'premierleague.com' : _host}). The app never sees your password — only an encrypted session token is kept on this device.'
+                      : 'New to FPL? On the form above choose "Register" / "Create account", then pick your team on the next screens. You come back here signed in automatically.'),
               style: TextStyle(fontSize: 12, color: _error != null ? c.danger : c.muted),
             ),
           ),

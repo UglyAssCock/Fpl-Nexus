@@ -54,6 +54,10 @@ FakeResponse _serve(RequestOptions o) {
   if (p.contains('/event/') && p.endsWith('/live/')) return FakeResponse(200, fixtureText('live_gw15.json'));
   if (p.contains('/element-summary/')) return FakeResponse(200, fixtureText('element_summary.json'));
   if (p.contains('/leagues-classic/')) return FakeResponse(200, fixtureText('classic_standings.json'));
+  if (p == '/dream-team/') return FakeResponse(200, fixtureText('dream_team_season.json'));
+  if (p.startsWith('/dream-team/')) return FakeResponse(200, fixtureText('dream_team_gw15.json'));
+  if (p.contains('most-valuable')) return FakeResponse(200, fixtureText('most_valuable.json'));
+  if (p.contains('best-classic')) return FakeResponse(200, fixtureText('best_leagues.json'));
   return FakeResponse(404, '"Not found."');
 }
 
@@ -67,7 +71,7 @@ void main() {
     final env = TestEnv(onboardingDone: onboarding, settings: {
       'manager_id': 1234567,
       if (accounts)
-        'accounts_v1': '[{"id":1234567,"team":"Nexus Test XI","manager":"Test Manager"},'
+        'accounts_v1': '[{"id":1234567,"team":"Test XI","manager":"Test Manager"},'
             '{"id":2345678,"team":"Midweek Mavericks","manager":"Sam Rivera"},'
             '{"id":3456789,"team":"Bench Boost Bandits","manager":"Alex Kim"},'
             '{"id":4567890,"team":"Office League Hopes","manager":"Jo Patel"}]',
@@ -220,5 +224,65 @@ void main() {
     await Scrollable.ensureVisible(t.element(explorer), alignment: 0.05);
     await settle(t, 4);
     await shot(t, '20_performance_explorer');
+  });
+
+  testWidgets('21 cups', (t) async {
+    await boot(t);
+    await go(t, '/leagues');
+    await t.tap(find.byKey(const Key('tab_cups')));
+    await settle(t, 6);
+    await shot(t, '21_cups');
+  });
+  testWidgets('22 league race', (t) async {
+    await boot(t);
+    await push(t, '/league/314');
+    await shot(t, '22a_league_months');
+    await t.tap(find.byKey(const Key('league_tab_race')));
+    await shot(t, '22b_league_race');
+    await t.tap(find.byKey(const Key('league_tab_movement')));
+    await shot(t, '22c_league_movement');
+  });
+  testWidgets('23 match centre', (t) async {
+    await boot(t);
+    await push(t, '/match/145');
+    await shot(t, '23a_match_facts');
+    await t.tap(find.byKey(const Key('match_tab_lineups')));
+    await shot(t, '23b_match_lineups');
+    await t.tap(find.byKey(const Key('match_tab_stats')));
+    await shot(t, '23c_match_stats');
+  });
+  testWidgets('24 gameweek summary', (t) async {
+    await boot(t);
+    await push(t, '/gameweek?gw=15');
+    await shot(t, '24a_gameweek_summary');
+    await t.tap(find.byKey(const Key('gw_chip_season')));
+    await shot(t, '24b_team_of_season');
+  });
+  testWidgets('25 price changes', (t) async {
+    await boot(t);
+    await push(t, '/prices');
+    await shot(t, '25_price_changes');
+  });
+  testWidgets('26 injuries', (t) async {
+    await boot(t);
+    await push(t, '/injuries');
+    await shot(t, '26a_injuries');
+    await t.tap(find.byKey(const Key('inj_tab_teams')));
+    await shot(t, '26b_injuries_by_club');
+  });
+  testWidgets('27 most valuable', (t) async {
+    await boot(t);
+    await push(t, '/most-valuable');
+    await shot(t, '27_most_valuable');
+  });
+  testWidgets('28 compare managers', (t) async {
+    await boot(t);
+    await push(t, '/managers/compare?ids=1234567,54837&gw=15');
+    await shot(t, '28_compare_managers');
+  });
+  testWidgets('29 manager', (t) async {
+    await boot(t);
+    await push(t, '/manager/1234567');
+    await shot(t, '29_manager');
   });
 }

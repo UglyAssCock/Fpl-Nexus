@@ -27,6 +27,7 @@ class LiveElement {
     required this.defensiveContribution,
     required this.inDreamteam,
     required this.explain,
+    this.starts = 0,
   });
 
   final int id;
@@ -46,6 +47,14 @@ class LiveElement {
   final int defensiveContribution;
   final bool inDreamteam;
   final List<LiveExplain> explain;
+
+  /// Matches started this gameweek (0 = came off the bench or did not play).
+  final int starts;
+
+  /// Minutes / points in one fixture (double gameweeks have two).
+  int minutesIn(int fixture) =>
+      explain.where((e) => e.fixture == fixture && e.identifier == 'minutes').fold(0, (a, e) => a + e.value);
+  int pointsIn(int fixture) => explain.where((e) => e.fixture == fixture).fold(0, (a, e) => a + e.points);
 
   Set<int> get fixtureIds => explain.map((e) => e.fixture).toSet();
 
@@ -77,6 +86,7 @@ class LiveElement {
       defensiveContribution: asInt(s['defensive_contribution']),
       inDreamteam: asBool(s['in_dreamteam']),
       explain: explain,
+      starts: asInt(s['starts']),
     );
   }
 }

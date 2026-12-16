@@ -146,11 +146,15 @@ class StatTile extends StatelessWidget {
           ],
         ]),
         const SizedBox(height: 4),
-        FittedBox(
+        // Keep a gap to the next tile even when the value is scaled to fit.
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: Gap.s),
+          child: FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
           child: Text(value,
               style: t.headlineSmall?.copyWith(color: valueColor, height: 1.1)),
+          ),
         ),
         if (caption != null)
           Text(caption!,
@@ -169,7 +173,7 @@ class CalcMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     return Tooltip(
-      message: 'Calculated by Nexus XI — not an official FPL figure',
+      message: 'Calculated by this app — not an official FPL figure',
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
         decoration: BoxDecoration(
@@ -439,7 +443,7 @@ class DataSourceNote extends StatelessWidget {
         Expanded(
           child: Text(
             text ??
-                'Values marked “calc” are calculated by Nexus XI from official FPL data and are not official FPL statistics.',
+                'Values marked “calc” are calculated by this app from official FPL data and are not official FPL statistics.',
             style: TextStyle(fontSize: 11.5, color: c.muted),
           ),
         ),

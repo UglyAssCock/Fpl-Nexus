@@ -86,8 +86,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               child: Row(children: [
                 const BrandMark(size: 28),
                 const SizedBox(width: Gap.s),
-                Text(AppConfig.appName, style: t.titleMedium),
-                const Spacer(),
+                Expanded(
+                  child: Text(AppConfig.appName,
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: t.titleMedium),
+                ),
                 AnimatedOpacity(
                   opacity: _last ? 0 : 1,
                   duration: const Duration(milliseconds: 200),

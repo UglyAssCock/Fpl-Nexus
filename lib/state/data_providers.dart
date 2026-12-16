@@ -54,6 +54,30 @@ final classicStandingsProvider = FutureProvider.autoDispose
     .family<Fetched<StandingsPage>, ({int league, int page})>((ref, a) =>
         ref.watch(repositoryProvider).classicStandings(a.league, page: a.page));
 
+/// Classic standings for a monthly phase (phase 1 = overall).
+final phaseStandingsProvider = FutureProvider.autoDispose
+    .family<Fetched<StandingsPage>, ({int league, int page, int phase})>(
+        (ref, a) => ref
+            .watch(repositoryProvider)
+            .classicStandings(a.league, page: a.page, phase: a.phase));
+
+final cupMatchesProvider = FutureProvider.autoDispose
+    .family<Fetched<H2hMatchesPage>, ({int cup, int entry})>((ref, a) =>
+        ref.watch(repositoryProvider).cupMatches(a.cup, a.entry));
+
+/// Team of the Week for a gameweek, or Team of the Season when null.
+final dreamTeamProvider = FutureProvider.autoDispose
+    .family<Fetched<DreamTeam>, int?>(
+        (ref, gw) => ref.watch(repositoryProvider).dreamTeam(gw));
+
+final mostValuableTeamsProvider =
+    FutureProvider.autoDispose<Fetched<List<ValuableTeam>>>(
+        (ref) => ref.watch(repositoryProvider).mostValuableTeams());
+
+final bestLeaguesProvider =
+    FutureProvider.autoDispose<Fetched<List<BestLeague>>>(
+        (ref) => ref.watch(repositoryProvider).bestLeagues());
+
 final h2hStandingsProvider = FutureProvider.autoDispose
     .family<Fetched<StandingsPage>, ({int league, int page})>((ref, a) =>
         ref.watch(repositoryProvider).h2hStandings(a.league, page: a.page));
@@ -142,4 +166,28 @@ final mySquadProvider = FutureProvider<SquadView?>((ref) async {
     offline: picks.offline,
     gwPicks: picks.data,
   );
+});
+
+/// Season histories for a set of managers (league analysis: months, rank
+/// movement, race). Key is a comma-separated id list so equal sets share a
+/// cache. Requests run a few at a time to stay polite to the FPL servers.
+final leagueHistoriesProvider = FutureProvider.autoDispose
+    .family<Map<int, EntryHistory>, String>((ref, key) async {
+  final ids = key.split(',').map(int.tryParse).whereType<int>().toList();
+  final repo = ref.watch(repositoryProvider);
+  final out = <int, EntryHistory>{};
+  for (var i = 0; i < ids.length; i += 6) {
+    final batch = ids.skip(i).take(6);
+    final res = await Future.wait(batch.map((id) async {
+      try {
+        return (id, (await repo.history(id)).data);
+      } catch (_) {
+        return (id, null);
+      }
+    }));
+    for (final (id, h) in res) {
+      if (h != null) out[id] = h;
+    }
+  }
+  return out;
 });

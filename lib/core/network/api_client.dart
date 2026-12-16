@@ -35,7 +35,7 @@ class ApiClient {
         responseType: ResponseType.plain,
         headers: const {
           'Accept': 'application/json',
-          'User-Agent': 'NexusXI/1.0 (Android)',
+          'User-Agent': 'FFL-App/1.0 (Android)',
         },
       ));
 

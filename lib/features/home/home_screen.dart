@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/utils/format.dart';
 import '../account/accounts_screen.dart';
 import '../../data/models/bootstrap.dart';
@@ -192,7 +193,7 @@ class _Header extends ConsumerWidget {
                 ]),
                 const SizedBox(height: 6),
                 Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  Sticker(e?.teamName ?? 'Nexus XI', size: 11.5),
+                  Sticker(e?.teamName ?? AppConfig.shortName, size: 11.5),
                   if (tier != null)
                     Sticker(tier, icon: Icons.star_rounded, size: 9.5, tilt: 0.03,
                         color: c.card, textColor: Theme.of(context).colorScheme.onSurface),
@@ -687,6 +688,8 @@ class _ValueCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(caption!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: c.muted)),
                 ),
               ],
@@ -840,8 +843,10 @@ class _LatestGw extends StatelessWidget {
       onTap: () => context.push('/history'),
       child: Column(children: [
         Row(children: [
-          Text(ev?.name ?? 'GW ${l.event}', style: Theme.of(context).textTheme.titleMedium),
-          const Spacer(),
+          Expanded(
+            child: Text(ev?.name ?? 'GW ${l.event}',
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium),
+          ),
           if (diff != null)
             Pill('${Fmt.signed(diff)} vs avg',
                 color: (diff >= 0 ? c.success : c.danger).withValues(alpha: 0.14),
@@ -915,6 +920,9 @@ class _QuickGrid extends StatelessWidget {
       (Icons.sensors_rounded, 'Points', () => context.push('/live')),
       (Icons.emoji_events_rounded, 'Leagues', () => context.go('/leagues')),
       (Icons.insights_rounded, 'Statistics', () => context.push('/stats')),
+      (Icons.trending_up_rounded, 'Prices', () => context.push('/prices')),
+      (Icons.healing_rounded, 'Injuries', () => context.push('/injuries')),
+      (Icons.event_note_rounded, 'GW summary', () => context.push('/gameweek')),
     ];
     final scheme = Theme.of(context).colorScheme;
     return GridView.count(
@@ -967,6 +975,8 @@ class _GameweekSummary extends StatelessWidget {
       SectionHeader('${ev.name} overview',
           subtitle: ev.finished ? 'Final' : 'In progress — provisional'),
       AppCard(
+        key: const Key('home_gw_overview'),
+        onTap: () => context.push('/gameweek'),
         child: Column(children: [
           Row(children: [
             Expanded(child: StatTile(label: 'Average', value: '${ev.averageScore}')),
@@ -983,6 +993,13 @@ class _GameweekSummary extends StatelessWidget {
                     value: name(ev.topElement),
                     caption: '${ev.topElementPoints} pts')),
           ]),
+          const SizedBox(height: Gap.s),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Text('Full summary, Team of the Week & all weeks →',
+                style: TextStyle(
+                    fontSize: 12, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.primary)),
+          ),
         ]),
       ),
     ]);

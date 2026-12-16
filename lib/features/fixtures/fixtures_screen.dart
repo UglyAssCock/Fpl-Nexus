@@ -186,7 +186,8 @@ class FixtureRow extends StatelessWidget {
       _ => const SizedBox.shrink(),
     };
     return InkWell(
-      onTap: f.started ? () => showFixtureDetails(context, b, f) : null,
+      key: Key('fixture_${f.id}'),
+      onTap: () => context.push('/match/${f.id}'),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Gap.m, vertical: Gap.m),
         child: Row(children: [
@@ -234,77 +235,6 @@ class FixtureRow extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Goals, assists, cards and bonus for a played fixture.
-void showFixtureDetails(BuildContext context, Bootstrap b, Fixture f) {
-  showModalBottomSheet<void>(
-    context: context, useRootNavigator: true,
-    isScrollControlled: true,
-    builder: (ctx) {
-      final c = AppColors.of(ctx);
-      Widget stat(String id, String label) {
-        final s = f.stat(id);
-        if (s == null || (s.home.isEmpty && s.away.isEmpty)) return const SizedBox.shrink();
-        String names(List<({int element, int value})> l) => l
-            .map((e) => '${b.player(e.element)?.webName ?? '#${e.element}'}${e.value > 1 ? ' ×${e.value}' : ''}')
-            .join('\n');
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: Gap.s),
-          child: Column(children: [
-            Text(label.toUpperCase(),
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: c.muted, letterSpacing: 0.8)),
-            const SizedBox(height: 4),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: Text(names(s.home), textAlign: TextAlign.right)),
-              const SizedBox(width: Gap.xl),
-              Expanded(child: Text(names(s.away))),
-            ]),
-          ]),
-        );
-      }
-
-      return DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.6,
-        maxChildSize: 0.92,
-        builder: (context, controller) => ListView(
-          controller: controller,
-          padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.xl, Gap.xl),
-          children: [
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              TeamBadge(b.teamShort(f.teamH), size: 40),
-              const SizedBox(width: Gap.l),
-              Text('${f.teamHScore ?? 0} – ${f.teamAScore ?? 0}',
-                  style: Theme.of(context).textTheme.headlineSmall),
-              const SizedBox(width: Gap.l),
-              TeamBadge(b.teamShort(f.teamA), size: 40),
-            ]),
-            const SizedBox(height: Gap.s),
-            Text(
-              f.finished
-                  ? 'Full time · bonus confirmed'
-                  : f.finishedProvisional
-                      ? 'Full time · bonus provisional'
-                      : "Live · ${f.minutes}' · all stats provisional",
-              textAlign: TextAlign.center,
-              style: TextStyle(color: c.muted),
-            ),
-            const Divider(height: Gap.xl),
-            stat('goals_scored', 'Goals'),
-            stat('assists', 'Assists'),
-            stat('own_goals', 'Own goals'),
-            stat('penalties_saved', 'Penalties saved'),
-            stat('penalties_missed', 'Penalties missed'),
-            stat('yellow_cards', 'Yellow cards'),
-            stat('red_cards', 'Red cards'),
-            stat('saves', 'Saves'),
-            stat('bonus', 'Bonus'),
-          ],
-        ),
-      );
-    },
-  );
 }
 
 // --------------------------------------------------------------- matrix
@@ -438,7 +368,7 @@ class _MatrixTabState extends State<_MatrixTab> with AutomaticKeepAliveClientMix
         Text('Upper case = home, lower case = away. Colours are the official FPL fixture difficulty ratings (1 easiest – 5 hardest).',
             style: TextStyle(color: c.muted, fontSize: 11.5)),
         const DataSourceNote(
-            text: 'AVG and "Easiest first" ordering are calculated by Nexus XI (blank gameweeks count as 5, double gameweeks lower the score).'),
+            text: 'AVG and "Easiest first" ordering are calculated by this app (blank gameweeks count as 5, double gameweeks lower the score).'),
         const SizedBox(height: Gap.s),
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           for (var d = 1; d <= 5; d++)

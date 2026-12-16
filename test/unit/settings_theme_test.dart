@@ -24,7 +24,7 @@ void main() {
       final n = c.read(settingsProvider.notifier);
       await n.setThemeMode(ThemeMode.dark);
       await n.setAccent(AccentColor.purple);
-      await n.update((s) => s.copyWith(exitConfirmation: false, notifyDeadline: true, deadlineLeadMinutes: 60));
+      await n.update((s) => s.copyWith(exitConfirmation: false, notifyDeadline: true, deadlineLeads: [1440, 60]));
       await n.completeOnboarding();
 
       final restored = AppSettings.load(store);
@@ -32,7 +32,8 @@ void main() {
       expect(restored.accent, AccentColor.purple);
       expect(restored.exitConfirmation, isFalse);
       expect(restored.notifyDeadline, isTrue);
-      expect(restored.deadlineLeadMinutes, 60);
+      expect(restored.deadlineLeads, [60, 1440]);
+      expect(restored.customDeadlineLeads, [60]);
       expect(restored.onboardingDone, isTrue);
 
       await n.restartOnboarding();

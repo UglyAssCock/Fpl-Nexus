@@ -158,7 +158,7 @@ class _LiveBodyState extends ConsumerState<_LiveBody> {
               const SizedBox(height: Gap.m),
               const DataSourceNote(
                 text: 'Live points, bonus and auto-subs are provisional until FPL confirms them after the final match of the day. '
-                    'Projected bonus and estimated auto-subs are calculated by Nexus XI. Live rank estimates are not shown because no reliable public data exists — your official rank updates after the gameweek.',
+                    'Projected bonus and estimated auto-subs are calculated by this app. Live rank estimates are not shown because no reliable public data exists — your official rank updates after the gameweek.',
               ),
             ],
           ),

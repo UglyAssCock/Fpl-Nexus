@@ -130,8 +130,16 @@ recent-points chart.
   values are clearly labelled.
 
 ## Fixtures
-* All fixtures grouped by gameweek, with scores, live state and match details
-  (goals, assists, cards and bonus from official stats).
+* All fixtures grouped by gameweek, with scores and live state. Tap any match to
+  open the **match centre**:
+  * **Facts:** kick-off, gameweek, difficulty, minutes; events (goals, assists, own
+    goals, penalties, cards, saves, bonus) and the top 5 in the bonus points system.
+  * **Line-ups:** starting XI and substitutes used for both clubs, with minutes and
+    FPL points (from the live feed). Before kick-off: official team news.
+  * **Stats:** match statistics (goals, xG, xA, defensive contributions, saves,
+    cards, bonus, BPS), head to head and recent meetings this season, the form
+    guide (last 5) and a this-season comparison (position, points, W-D-L, goals,
+    clean sheets, home / away form).
 * A fixture-difficulty matrix over 3, 6 or 8 gameweeks, sorted by easiest run, with
   blank and double gameweeks marked.
 * Per-club fixtures and results.
@@ -148,11 +156,44 @@ recent-points chart.
   from public data.
 
 ## Leagues
+* **Leagues** and **Cups** tabs. Star any league or cup to pin it under Favourites.
+* Monthly standings: pick one month (official FPL phase standings) or several
+  months (added up from each manager's gameweek scores, calc).
+* New entries (managers who joined and are not ranked yet).
+* Each manager's previous rank ("was 11"), and a **Movement** tab showing league
+  rank at any gameweek against any later one (e.g. GW1 19th → GW15 2nd).
+* **Race**: an animated bar-chart race of cumulative points, gameweek by gameweek.
+* **Compare**: select managers in the standings to compare them side by side
+  (points, ranks, captain, chips, value, transfers, hits, bench points, best week,
+  charts, shared players and differentials). Two at a time for free; a rewarded ad
+  unlocks up to six for 24 hours.
+* **Cups**: the FPL Cup and every league cup, each tie with round, score and winner,
+  and a one-tap comparison against your opponent.
 * Your classic and head-to-head leagues with rank and rank change.
 * Paginated standings with infinite scroll, H2H matches by gameweek, and local
   filtering by name.
 * Open any league by ID or pasted URL (FPL has no public league-name search).
 * Manager profiles: season summary, history chart and current squad.
+
+## Gameweek summary
+Any finished or current gameweek: highest points (tap for that team), average,
+transfers made, most selected, most captained, most vice-captained, most transferred
+in, top scorer, and the number of Wildcards, Bench Boosts, Free Hits and Triple
+Captains played. The official **Team of the Week** with its total points and player
+of the week, and the **Team of the Season** with the player of the season.
+
+## Market & news
+* **Price changes:** FPL's own projection for every player in five levels (very
+  likely to drop, likely to drop, unlikely to change, likely to rise, very likely to
+  rise), progress to the next change, ownership and net transfers; recent price
+  changes (change, previous and new price) this gameweek and this season; and, for
+  your squad, purchase and selling prices (signed in). Filters: all players or my
+  team, position and club.
+* **Injury news:** latest news, and every club with its number of flagged players;
+  tap a club for each player's injury type, report date, expected return and chance
+  of playing.
+* **Newly added players**, **set-piece takers** (penalties, free kicks, corners),
+  **most valuable teams** (top 100) and **best leagues** (top 100).
 
 ## History
 Your current season gameweek by gameweek (points, rank, bank, value, transfers,
@@ -177,7 +218,8 @@ Hit are played from Transfers.
 * Theme: System Default (تلقائي حسب النظام), Light (فاتح) or Dark (داكن).
 * Accent colour: FPL Green, Emerald, Blue (default), Purple, Orange, Red or Teal, each
   with a matching highlight colour. The choice is saved and applied instantly.
-* Notifications: deadline reminders (30 min to 1 day before), kickoff alerts (with an
+* Notifications: deadline reminders 24 h and 2 h before (each can be turned off)
+  plus up to five custom times (1–72 h before), kickoff alerts (with an
   option for your favourite club only) and a gameweek wrap-up. Permission is
   requested when you turn one on.
 * Refresh: refresh on launch, auto-refresh live scores at an interval you choose, and

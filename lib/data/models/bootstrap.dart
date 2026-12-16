@@ -141,6 +141,14 @@ class Player {
     required this.dreamteamCount,
     required this.canSelect,
     required this.removed,
+    this.newsAdded,
+    this.penaltiesOrder,
+    this.directFreekicksOrder,
+    this.cornersOrder,
+    this.teamJoinDate,
+    this.priceChangePercent = 0,
+    this.priceProjections = const [],
+    this.priceLockedUntil,
   });
 
   final int id;
@@ -195,6 +203,28 @@ class Player {
   final int dreamteamCount;
   final bool canSelect;
   final bool removed;
+
+  /// Official set-piece pecking order (1 = first choice), if known.
+  final int? penaltiesOrder;
+  final int? directFreekicksOrder;
+  final int? cornersOrder;
+
+  /// When FPL last updated [news].
+  final DateTime? newsAdded;
+
+  /// Date the player joined his current club (official).
+  final DateTime? teamJoinDate;
+
+  /// Official FPL progress towards the next price change, in percent
+  /// (+100 = rise, -100 = fall).
+  final double priceChangePercent;
+
+  /// Official FPL price-change projections (tonight, +1 day, +2 days).
+  final List<PriceProjection> priceProjections;
+  final DateTime? priceLockedUntil;
+
+  /// Official likelihood for tonight, -5 (fall) .. +5 (rise).
+  int get priceLikelihood => priceProjections.isEmpty ? 0 : priceProjections.first.likelihood;
 
   String get fullName => '$firstName $secondName'.trim();
   double get price => nowCost / 10.0;
@@ -259,7 +289,35 @@ class Player {
         dreamteamCount: asInt(j['dreamteam_count']),
         canSelect: asBool(j['can_select'], true),
         removed: asBool(j['removed']),
+        newsAdded: asDate(j['news_added']),
+        penaltiesOrder: asIntOrNull(j['penalties_order']),
+        directFreekicksOrder: asIntOrNull(j['direct_freekicks_order']),
+        cornersOrder: asIntOrNull(j['corners_and_indirect_freekicks_order']),
+        teamJoinDate: asDate(j['team_join_date']),
+        priceChangePercent: asDouble(j['price_change_percent']),
+        priceProjections: asMapList(j['price_change_projections'])
+            .map((p) => PriceProjection(
+                asInt(p['offset']), asDouble(p['projected_percent']), asInt(p['likelihood'])))
+            .toList(),
+        priceLockedUntil: asDate(j['price_change_locked_until']),
       );
+}
+
+class PriceProjection {
+  const PriceProjection(this.offsetDays, this.projectedPercent, this.likelihood);
+  final int offsetDays;
+  final double projectedPercent;
+  final int likelihood;
+}
+
+/// A scoring phase (Overall or a month).
+class Phase {
+  const Phase(this.id, this.name, this.startEvent, this.stopEvent);
+  final int id;
+  final String name;
+  final int startEvent;
+  final int stopEvent;
+  bool get isMonth => id != 1;
 }
 
 class ChipPlay {
@@ -288,6 +346,8 @@ class GameEvent {
     required this.topElementPoints,
     required this.transfersMade,
     required this.chipPlays,
+    this.mostViceCaptained,
+    this.highestScoringEntry,
   });
 
   final int id;
@@ -307,6 +367,11 @@ class GameEvent {
   final int topElementPoints;
   final int transfersMade;
   final List<ChipPlay> chipPlays;
+  final int? mostViceCaptained;
+  final int? highestScoringEntry;
+
+  int chipCount(String chip) =>
+      chipPlays.where((c) => c.chipName == chip).fold(0, (a, c) => a + c.numPlayed);
 
   factory GameEvent.fromJson(Json j) => GameEvent(
         id: asInt(j['id']),
@@ -328,6 +393,8 @@ class GameEvent {
         chipPlays: asMapList(j['chip_plays'])
             .map((c) => ChipPlay(asString(c['chip_name']), asInt(c['num_played'])))
             .toList(),
+        mostViceCaptained: asIntOrNull(j['most_vice_captained']),
+        highestScoringEntry: asIntOrNull(j['highest_scoring_entry']),
       );
 }
 
@@ -412,6 +479,7 @@ class Bootstrap {
     required this.chips,
     required this.rules,
     required this.totalManagers,
+    this.phases = const [],
   })  : teamById = {for (final t in teams) t.id: t},
         playerById = {for (final p in players) p.id: p},
         positionById = {for (final p in positions) p.id: p};
@@ -423,6 +491,7 @@ class Bootstrap {
   final List<ChipDef> chips;
   final GameRules rules;
   final int totalManagers;
+  final List<Phase> phases;
 
   final Map<int, Team> teamById;
   final Map<int, Player> playerById;
@@ -438,6 +507,10 @@ class Bootstrap {
             ? GameRules.fromJson(asMap(j['game_settings']))
             : GameRules.fallback,
         totalManagers: asInt(j['total_players']),
+        phases: asMapList(j['phases'])
+            .map((p) => Phase(asInt(p['id']), asString(p['name']),
+                asInt(p['start_event']), asInt(p['stop_event'])))
+            .toList(),
       );
 
   GameEvent? get currentEvent =>

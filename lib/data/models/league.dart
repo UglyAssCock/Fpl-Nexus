@@ -81,26 +81,59 @@ class StandingRow {
       );
 }
 
+/// A manager who joined a league but is not ranked yet.
+class NewEntry {
+  const NewEntry(this.entry, this.entryName, this.playerName, this.joined);
+  final int entry;
+  final String entryName;
+  final String playerName;
+  final DateTime? joined;
+
+  factory NewEntry.fromJson(Json j) => NewEntry(
+        asInt(j['entry']),
+        asString(j['entry_name']),
+        '${asString(j['player_first_name'])} ${asString(j['player_last_name'])}'.trim(),
+        asDate(j['joined_time']),
+      );
+}
+
 class StandingsPage {
   const StandingsPage({
     required this.league,
     required this.rows,
     required this.page,
     required this.hasNext,
+    this.newEntries = const [],
+    this.newEntriesHasNext = false,
+    this.hasCup = false,
+    this.cupLeague,
+    this.lastUpdated,
   });
 
   final LeagueInfo league;
   final List<StandingRow> rows;
   final int page;
   final bool hasNext;
+  final List<NewEntry> newEntries;
+  final bool newEntriesHasNext;
+  final bool hasCup;
+  final int? cupLeague;
+  final DateTime? lastUpdated;
 
   factory StandingsPage.fromJson(Json j) {
     final st = asMap(j['standings']);
+    final ne = asMap(j['new_entries']);
+    final lg = asMap(j['league']);
     return StandingsPage(
-      league: LeagueInfo.fromJson(asMap(j['league'])),
+      league: LeagueInfo.fromJson(lg),
       rows: mapList(st['results'], StandingRow.fromJson),
       page: asInt(st['page'], 1),
       hasNext: asBool(st['has_next']),
+      newEntries: mapList(ne['results'], NewEntry.fromJson),
+      newEntriesHasNext: asBool(ne['has_next']),
+      hasCup: asBool(lg['has_cup']),
+      cupLeague: asIntOrNull(lg['cup_league']),
+      lastUpdated: asDate(j['last_updated_data']),
     );
   }
 }
@@ -119,6 +152,10 @@ class H2hMatch {
     required this.entry2Points,
     required this.isBye,
     required this.winner,
+    this.league,
+    this.isKnockout = false,
+    this.knockoutName = '',
+    this.tiebreak,
   });
 
   final int id;
@@ -133,6 +170,13 @@ class H2hMatch {
   final int entry2Points;
   final bool isBye;
   final int? winner;
+  final int? league;
+  final bool isKnockout;
+  final String knockoutName;
+  final String? tiebreak;
+
+  bool involves(int entry) => entry1 == entry || entry2 == entry;
+  int? opponentOf(int entry) => entry1 == entry ? entry2 : entry1;
 
   factory H2hMatch.fromJson(Json j) => H2hMatch(
         id: asInt(j['id']),
@@ -147,6 +191,10 @@ class H2hMatch {
         entry2Points: asInt(j['entry_2_points']),
         isBye: asBool(j['is_bye']),
         winner: asIntOrNull(j['winner']),
+        league: asIntOrNull(j['league']),
+        isKnockout: asBool(j['is_knockout']),
+        knockoutName: asString(j['knockout_name']),
+        tiebreak: j['tiebreak'] == null ? null : '${j['tiebreak']}',
       );
 }
 
@@ -160,4 +208,46 @@ class H2hMatchesPage {
       mapList(j['results'], H2hMatch.fromJson),
       asInt(j['page'], 1),
       asBool(j['has_next']));
+}
+
+/// Official "Team of the Week" / "Team of the Season".
+class DreamTeam {
+  const DreamTeam(this.picks, this.topPlayer, this.topPoints);
+  final List<({int element, int points, int position})> picks;
+  final int? topPlayer;
+  final int topPoints;
+
+  int get totalPoints => picks.fold(0, (a, p) => a + p.points);
+
+  factory DreamTeam.fromJson(Json j) => DreamTeam(
+        [
+          for (final p in asMapList(j['team']))
+            (element: asInt(p['element']), points: asInt(p['points']), position: asInt(p['position']))
+        ]..sort((a, b) => a.position.compareTo(b.position)),
+        asIntOrNull(asMap(j['top_player'])['id']),
+        asInt(asMap(j['top_player'])['points']),
+      );
+}
+
+class ValuableTeam {
+  const ValuableTeam(this.entry, this.name, this.playerName, this.valueWithBank, this.totalTransfers);
+  final int entry;
+  final String name;
+  final String playerName;
+  final int valueWithBank;
+  final int totalTransfers;
+
+  factory ValuableTeam.fromJson(Json j) => ValuableTeam(asInt(j['entry']), asString(j['name']),
+      asString(j['player_name']), asInt(j['value_with_bank']), asInt(j['total_transfers']));
+}
+
+class BestLeague {
+  const BestLeague(this.league, this.name, this.entries, this.averageScore);
+  final int league;
+  final String name;
+  final int entries;
+  final double averageScore;
+
+  factory BestLeague.fromJson(Json j) => BestLeague(
+      asInt(j['league']), asString(j['name']), asInt(j['entries']), asDouble(j['average_score']));
 }

@@ -63,8 +63,8 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
     }
   }
 
-  Future<void> _signIn() async {
-    final ok = await signInAccount(context, ref);
+  Future<void> _signIn({LoginMode mode = LoginMode.signIn}) async {
+    final ok = await signInAccount(context, ref, mode: mode);
     if (ok && mounted) context.pop();
   }
 
@@ -184,7 +184,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
           AppCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               for (final line in const [
-                (Icons.lock_outline_rounded, 'You sign in on the official Premier League page. Your password is never seen or stored by this app.'),
+                (Icons.lock_outline_rounded, 'The secure Premier League form opens right here in the app. Your password goes only to the Premier League — this app never sees or stores it.'),
                 (Icons.key_rounded, 'Only a session token is kept, encrypted with the Android Keystore. Sign out at any time to delete it.'),
                 (Icons.verified_rounded, 'Changes are sent to the official game and only reported as done once FPL confirms them.'),
               ])
@@ -200,9 +200,16 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
                 key: const Key('sign_in_pl'),
                 onPressed: session.canAddAccount || session.hasManager ? _signIn : null,
                 icon: const Icon(Icons.login_rounded),
-                label: Text(session.signedIn
-                    ? 'Sign in with another account'
-                    : 'Sign in on the official page'),
+                label: Text(session.signedIn ? 'Sign in with another account' : 'Sign in'),
+              ),
+              const SizedBox(height: Gap.s),
+              OutlinedButton.icon(
+                key: const Key('sign_up_pl'),
+                onPressed: session.canAddAccount || session.hasManager
+                    ? () => _signIn(mode: LoginMode.signUp)
+                    : null,
+                icon: const Icon(Icons.person_add_rounded),
+                label: const Text('Create a free FPL account'),
               ),
             ]),
           ),

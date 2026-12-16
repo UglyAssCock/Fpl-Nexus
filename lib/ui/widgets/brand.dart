@@ -4,74 +4,78 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 
-/// Original Nexus XI mark: a hexagonal "nexus" node with an XI formation
-/// pattern, drawn in the current accent colour.
+/// The app mark (matches the launcher icon): a lime football sticker with a
+/// hard ink outline and shadow and the "FFL" wordmark across it.
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 40});
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final p = Theme.of(context).colorScheme.primary;
+    final c = AppColors.of(context);
     return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(painter: BrandPainter(p, AppTheme.onColor(p))),
+      width: size * 1.06,
+      height: size * 1.08,
+      child: CustomPaint(painter: BrandPainter(c.highlight, c.ink)),
     );
   }
 }
 
 class BrandPainter extends CustomPainter {
-  BrandPainter(this.color, this.fg);
+  BrandPainter(this.color, this.ink);
   final Color color;
-  final Color fg;
+  final Color ink;
 
   @override
-  void paint(Canvas canvas, Size s) {
-    final c = Offset(s.width / 2, s.height / 2);
-    final r = s.width / 2;
-    final hex = Path();
-    for (var i = 0; i < 6; i++) {
-      final a = math.pi / 6 + i * math.pi / 3;
-      final pt = c + Offset(math.cos(a), math.sin(a)) * r * 0.98;
-      i == 0 ? hex.moveTo(pt.dx, pt.dy) : hex.lineTo(pt.dx, pt.dy);
-    }
-    hex.close();
-    canvas.drawPath(
-      hex,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color.lerp(color, Colors.white, 0.18)!, Color.lerp(color, Colors.black, 0.25)!],
-        ).createShader(Offset.zero & s),
-    );
+  void paint(Canvas canvas, Size box) {
+    final d = math.min(box.width / 1.06, box.height / 1.08);
+    final r = d / 2;
+    final c = Offset(r, r);
+    final stroke = math.max(1.2, d * 0.045);
+    canvas.drawCircle(c + Offset(d * 0.04, d * 0.06), r - stroke / 2, Paint()..color = ink);
+    canvas.drawCircle(c, r - stroke / 2, Paint()..color = color);
+    canvas.drawCircle(
+        c,
+        r - stroke / 2,
+        Paint()
+          ..color = ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke);
 
-    // Formation nodes (1-4-3-3 abstract) connected like a network.
-    final nodes = <Offset>[
-      c + Offset(0, r * 0.52),
-      c + Offset(-r * 0.42, r * 0.18),
-      c + Offset(r * 0.42, r * 0.18),
-      c + Offset(0, -r * 0.05),
-      c + Offset(-r * 0.32, -r * 0.42),
-      c + Offset(r * 0.32, -r * 0.42),
-    ];
-    final line = Paint()
-      ..color = fg.withValues(alpha: 0.55)
-      ..strokeWidth = math.max(1, s.width * 0.035)
-      ..strokeCap = StrokeCap.round;
-    const links = [
-      [0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [1, 4], [2, 5]
-    ];
-    for (final l in links) {
-      canvas.drawLine(nodes[l[0]], nodes[l[1]], line);
+    // Pentagon patch: reads as a football at any size.
+    final pr = d * 0.12;
+    final pc = c + Offset(0, -d * 0.25);
+    final pent = Path();
+    for (var i = 0; i < 5; i++) {
+      final a = -math.pi / 2 + i * 2 * math.pi / 5;
+      final p = pc + Offset(math.cos(a), math.sin(a)) * pr;
+      i == 0 ? pent.moveTo(p.dx, p.dy) : pent.lineTo(p.dx, p.dy);
     }
-    final dot = Paint()..color = fg;
-    for (final n in nodes) {
-      canvas.drawCircle(n, s.width * 0.065, dot);
-    }
+    canvas.drawPath(pent..close(), Paint()..color = ink);
+
+    if (d < 22) return;
+    final style = TextStyle(
+      fontFamily: AppFonts.display,
+      fontSize: d * 0.36,
+      height: 1,
+      letterSpacing: 0.3,
+    );
+    TextPainter layer(Paint p) => TextPainter(
+          text: TextSpan(text: 'FFL', style: style.copyWith(foreground: p)),
+          textDirection: TextDirection.ltr,
+        )..layout();
+    final outline = layer(Paint()
+      ..color = ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = d * 0.05
+      ..strokeJoin = StrokeJoin.round);
+    final fill = layer(Paint()..color = Colors.white);
+    final o = c + Offset(-fill.width / 2, -fill.height / 2 + d * 0.04);
+    outline.paint(canvas, o + Offset(d * 0.02, d * 0.03));
+    outline.paint(canvas, o);
+    fill.paint(canvas, o);
   }
 
   @override
-  bool shouldRepaint(covariant BrandPainter old) => old.color != color;
+  bool shouldRepaint(covariant BrandPainter old) => old.color != color || old.ink != ink;
 }

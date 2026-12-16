@@ -79,12 +79,22 @@ class _Body extends ConsumerWidget {
               Expanded(child: StatTile(label: 'Total points', value: Fmt.number(entry.overallPoints))),
             ]),
             const Divider(height: Gap.xl),
-            Row(children: [
-              Expanded(child: StatTile(label: 'GW points', value: '${entry.eventPoints}')),
-              Expanded(child: StatTile(label: 'GW rank', value: Fmt.rank(entry.eventRank))),
-              Expanded(child: StatTile(label: 'Value', value: Fmt.price(entry.value))),
-              Expanded(child: StatTile(label: 'Bank', value: Fmt.price(entry.bank))),
-            ]),
+            IntrinsicHeight(
+              key: const Key('manager_gw_stats'),
+              child: Row(children: [
+                Expanded(child: StatTile(label: 'GW points', value: '${entry.eventPoints}')),
+                const VerticalDivider(width: Gap.l),
+                Expanded(child: StatTile(label: 'GW rank', value: Fmt.rank(entry.eventRank))),
+              ]),
+            ),
+            const Divider(height: Gap.xl),
+            IntrinsicHeight(
+              child: Row(children: [
+                Expanded(child: StatTile(label: 'Value', value: Fmt.price(entry.value))),
+                const VerticalDivider(width: Gap.l),
+                Expanded(child: StatTile(label: 'Bank', value: Fmt.price(entry.bank))),
+              ]),
+            ),
           ]),
         ),
         history.when(

@@ -16,7 +16,7 @@
    Upload `build/app/outputs/bundle/release/app-release.aab`.
 
 ## 2. Play Console setup
-1. **Create app.** Name it "Nexus XI" (or your own name), choose *App* and *Free*.
+1. **Create app.** Name it "Fantasy Football League (FPL)" (or your own name — see the naming note below), choose *App* and *Free*.
 2. **App signing:** keep **Play App Signing** on (the default). Your keystore is
    then only the upload key.
 3. **Store listing:**
@@ -76,3 +76,13 @@
 * Watch Android vitals and AdMob policy center.
 * Before each new FPL season, check that the endpoints still respond
   (`/bootstrap-static/`) and re-test sign-in.
+
+
+## Naming note
+
+The app is called **Fantasy Football League (FPL)**. "FPL" and "Fantasy Premier
+League" are associated with the Premier League. Google Play rejects apps whose
+name or icon suggests an official connection with another brand, so keep the
+disclaimer in the store description and in the app, do not use Premier League
+logos, and be ready to rename (for example to "Fantasy Football League") if Google
+Play or the rights holder objects.

@@ -164,7 +164,7 @@ class _Body extends ConsumerWidget {
             child: Text('Tap a stat to see how this player ranks in their position.',
                 style: TextStyle(fontSize: 11.5, color: c.muted)),
           ),
-          const SectionHeader('Calculated metrics', subtitle: 'Derived by Nexus XI from official data'),
+          const SectionHeader('Calculated metrics', subtitle: 'Calculated by this app from official data'),
           AppCard(
             child: Column(children: [
               RankedStatGrid(bootstrap: bootstrap, player: p, items: [

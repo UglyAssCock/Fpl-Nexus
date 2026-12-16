@@ -16,6 +16,8 @@ final adManagerProvider = Provider<AdManager>((ref) {
 enum RewardFeature {
   extraCompareSlots('Extra comparison slots',
       'Compare up to 5 players side by side instead of 3.'),
+  extraLeagueCompare('Compare more league rivals',
+      'Compare up to 6 managers from a league at once instead of 2.'),
   advancedInsights('Advanced insights report',
       'Unlock the expected-stats deep dive: xGI per 90, over/under-performance and value efficiency tables.');
 

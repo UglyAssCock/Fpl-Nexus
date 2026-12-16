@@ -10,7 +10,7 @@ final reminderSyncProvider = FutureProvider<int>((ref) async {
   final s = ref.watch(settingsProvider);
   final prefs = ReminderPrefs(
     deadline: s.notifyDeadline,
-    deadlineLeadMinutes: s.deadlineLeadMinutes,
+    deadlineLeads: s.deadlineLeads,
     kickoff: s.notifyKickoff,
     favouriteOnly: s.notifyFavouriteOnly,
     wrapUp: s.notifyResults,

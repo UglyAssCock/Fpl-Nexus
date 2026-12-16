@@ -1,3 +1,4 @@
+import 'league.dart';
 import '../../core/utils/json.dart';
 
 /// League membership as listed on `/entry/{id}/`.
@@ -11,6 +12,9 @@ class EntryLeague {
     required this.entryLastRank,
     required this.rankCount,
     required this.percentileRank,
+    this.hasCup = false,
+    this.cupLeague,
+    this.cupQualified,
   });
 
   final int id;
@@ -23,6 +27,9 @@ class EntryLeague {
   final int? entryLastRank;
   final int? rankCount;
   final int? percentileRank;
+  final bool hasCup;
+  final int? cupLeague;
+  final bool? cupQualified;
 
   bool get isSystem => leagueType == 's';
   bool get isPrivate => leagueType == 'x';
@@ -41,6 +48,9 @@ class EntryLeague {
         entryLastRank: asIntOrNull(j['entry_last_rank']),
         rankCount: asIntOrNull(j['rank_count']),
         percentileRank: asIntOrNull(j['entry_percentile_rank']),
+        hasCup: asBool(j['has_cup']),
+        cupLeague: asIntOrNull(j['cup_league']),
+        cupQualified: j['cup_qualified'] is bool ? j['cup_qualified'] as bool : null,
       );
 }
 
@@ -66,6 +76,8 @@ class Entry {
     required this.yearsActive,
     required this.classicLeagues,
     required this.h2hLeagues,
+    this.cupMatches = const [],
+    this.cupStatus = '',
   });
 
   final int id;
@@ -89,6 +101,10 @@ class Entry {
   final int yearsActive;
   final List<EntryLeague> classicLeagues;
   final List<EntryLeague> h2hLeagues;
+
+  /// Knockout fixtures for the overall FPL Cup (from `leagues.cup_matches`).
+  final List<H2hMatch> cupMatches;
+  final String cupStatus;
 
   String get managerName => '$firstName $lastName'.trim();
   String get initials {
@@ -124,6 +140,8 @@ class Entry {
       h2hLeagues: asMapList(leagues['h2h'])
           .map((e) => EntryLeague.fromJson(e, h2h: true))
           .toList(),
+      cupMatches: mapList(leagues['cup_matches'], H2hMatch.fromJson),
+      cupStatus: asString(asMap(asMap(leagues['cup'])['status'])['qualification_state']),
     );
   }
 }

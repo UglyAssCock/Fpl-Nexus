@@ -1,4 +1,4 @@
-# Nexus XI
+# Fantasy Football League (FPL)
 
 An independent Android companion app for fantasy football managers, built with
 Flutter. It reads the live Fantasy Premier League game data and, if you sign in on
@@ -29,7 +29,7 @@ More screenshots are in [`docs/screenshots`](docs/screenshots).
 
 ```bash
 flutter pub get
-flutter test                      # 91 unit + widget tests
+flutter test                      # 132 unit + widget tests
 flutter run                       # debug build on a device / emulator
 flutter build apk --release       # see docs/BUILD.md for signing
 flutter build appbundle --release
@@ -55,6 +55,17 @@ Requirements: Flutter 3.50+ (Dart 3.14+), Android SDK with platform 37, JDK 21+.
 * **Pop design:** blue bands, lime stickers, ink outlines and hard shadows, with
   System / Light / Dark modes and seven accent colours, applied instantly.
 * **Drag-and-drop line-ups** and a **15-player transfers pitch**.
+* **Leagues & cups:** favourites, monthly standings (one or several months), new
+  entries, rank movement between any two gameweeks, an animated league race,
+  head-to-head comparison of rivals and of your cup opponent.
+* **Match centre:** facts and events, line-ups with substitutes, match statistics,
+  head-to-head this season, form guide and season comparison.
+* **Gameweek summary** for every week, with chips played and the official Team of
+  the Week and Team of the Season.
+* **Market & news:** price-change outlook (five levels), recent price changes,
+  your purchase / selling prices, injury news by club, newly added players,
+  set-piece takers, the 100 most valuable teams and the 100 best leagues.
+* **Deadline reminders** 24 h and 2 h before, plus your own custom times.
 * **Ads that respect the user:** banner, interstitial, app-open and rewarded formats
   with consent (UMP), frequency caps, and no full-screen ads during onboarding,
   sign-in, transfers or live tracking. Google test IDs are used until you configure

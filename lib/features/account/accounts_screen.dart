@@ -36,9 +36,9 @@ Future<void> switchAccount(BuildContext context, WidgetRef ref, SavedAccount a) 
 }
 
 /// Opens the official sign-in page to add (or re-authorise) an account.
-Future<bool> signInAccount(BuildContext context, WidgetRef ref) async {
+Future<bool> signInAccount(BuildContext context, WidgetRef ref, {LoginMode mode = LoginMode.signIn}) async {
   final ok = await Navigator.of(context).push<bool>(
-    MaterialPageRoute(builder: (_) => const LoginWebViewScreen()),
+    MaterialPageRoute(builder: (_) => LoginWebViewScreen(mode: mode)),
   );
   if (ok == true) {
     invalidateAccountData(ref);

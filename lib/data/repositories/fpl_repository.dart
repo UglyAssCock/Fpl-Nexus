@@ -190,11 +190,17 @@ class FplRepository {
         parse: (j) => GwPicks.fromJson(asMap(j), gw),
       );
 
+  /// Classic standings. [phase] 1 = overall; other ids are monthly phases
+  /// from bootstrap `phases`.
   Future<Fetched<StandingsPage>> classicStandings(int leagueId,
-          {int page = 1, bool force = false}) =>
+          {int page = 1, int phase = 1, int newEntriesPage = 1, bool force = false}) =>
       _get(
         FplEndpoints.classicStandings(leagueId),
-        query: {'page_standings': page},
+        query: {
+          'page_standings': page,
+          if (phase != 1) 'phase': phase,
+          if (newEntriesPage != 1) 'page_new_entries': newEntriesPage,
+        },
         ttl: CachePolicy.standings,
         force: force,
         parse: (j) => StandingsPage.fromJson(asMap(j)),
@@ -218,6 +224,42 @@ class FplRepository {
         ttl: CachePolicy.standings,
         force: force,
         parse: (j) => H2hMatchesPage.fromJson(asMap(j)),
+      );
+
+  /// Every cup match of [entry] in the cup attached to a league.
+  Future<Fetched<H2hMatchesPage>> cupMatches(int cupLeagueId, int entry,
+          {bool force = false}) =>
+      _get(
+        FplEndpoints.h2hMatches(cupLeagueId),
+        query: {'page': 1, 'entry': entry},
+        ttl: CachePolicy.standings,
+        force: force,
+        parse: (j) => H2hMatchesPage.fromJson(asMap(j)),
+      );
+
+  /// Official Team of the Week ([gw]) or Team of the Season (null).
+  Future<Fetched<DreamTeam>> dreamTeam(int? gw, {bool force = false}) => _get(
+        gw == null ? FplEndpoints.dreamTeamSeason : FplEndpoints.dreamTeam(gw),
+        ttl: CachePolicy.standings,
+        force: force,
+        parse: (j) => DreamTeam.fromJson(asMap(j)),
+      );
+
+  /// Top 100 most valuable squads (team value + bank).
+  Future<Fetched<List<ValuableTeam>>> mostValuableTeams({bool force = false}) =>
+      _get(
+        FplEndpoints.mostValuableTeams,
+        ttl: CachePolicy.standings,
+        force: force,
+        parse: (j) => mapList(j, ValuableTeam.fromJson),
+      );
+
+  /// Top 100 private classic leagues by average score.
+  Future<Fetched<List<BestLeague>>> bestLeagues({bool force = false}) => _get(
+        FplEndpoints.bestLeagues,
+        ttl: CachePolicy.standings,
+        force: force,
+        parse: (j) => mapList(j, BestLeague.fromJson),
       );
 
   /// Whether bonus points have been added / leagues updated.
