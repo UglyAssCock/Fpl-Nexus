@@ -214,7 +214,7 @@ class _PlannerState extends ConsumerState<_Planner> {
     final origin = _originOf(id);
     final incoming = origin != id;
     final action = await showModalBottomSheet<String>(
-      context: context,
+      context: context, useRootNavigator: true,
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           PlayerTile(player: p, bootstrap: b, fixtures: widget.fixtures),
@@ -268,7 +268,7 @@ class _PlannerState extends ConsumerState<_Planner> {
     final b = widget.bootstrap;
     final gw = b.nextEvent!;
     final ok = await showModalBottomSheet<bool>(
-      context: context,
+      context: context, useRootNavigator: true,
       isScrollControlled: true,
       builder: (ctx) => _ConfirmSheet(bootstrap: b, preview: preview, chip: _chip, gw: gw),
     );

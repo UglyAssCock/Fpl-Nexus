@@ -10,7 +10,7 @@ Future<bool> offerReward(BuildContext context, WidgetRef ref, RewardFeature f) a
   final manager = ref.read(adManagerProvider);
   manager.prepareRewarded();
   final accepted = await showModalBottomSheet<bool>(
-    context: context,
+    context: context, useRootNavigator: true,
     builder: (ctx) => _RewardSheet(feature: f),
   );
   if (accepted != true || !context.mounted) return false;

@@ -411,7 +411,7 @@ class _ManagerSection extends ConsumerWidget {
               child: _MiniStat(
                 label: 'GW rank',
                 value: Fmt.compact(entry.eventRank),
-                trailing: Icon(Icons.trending_up_rounded,
+                trailing: Icon(Icons.leaderboard_rounded,
                     color: Theme.of(context).colorScheme.primary, size: 20),
               ),
             ),

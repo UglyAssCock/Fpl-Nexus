@@ -167,7 +167,7 @@ class _SquadEditorState extends ConsumerState<_SquadEditor> {
     final p = widget.bootstrap.player(pick.element);
     if (p == null) return;
     final action = await showModalBottomSheet<String>(
-      context: context,
+      context: context, useRootNavigator: true,
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           PlayerTile(player: p, bootstrap: widget.bootstrap, fixtures: widget.fixtures),

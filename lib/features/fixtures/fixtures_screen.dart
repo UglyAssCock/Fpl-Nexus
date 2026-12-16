@@ -239,7 +239,7 @@ class FixtureRow extends StatelessWidget {
 /// Goals, assists, cards and bonus for a played fixture.
 void showFixtureDetails(BuildContext context, Bootstrap b, Fixture f) {
   showModalBottomSheet<void>(
-    context: context,
+    context: context, useRootNavigator: true,
     isScrollControlled: true,
     builder: (ctx) {
       final c = AppColors.of(ctx);

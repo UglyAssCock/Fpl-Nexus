@@ -158,11 +158,11 @@ class _PitchViewState extends State<PitchView> {
           onTap: widget.onTap == null ? null : () => widget.onTap!(p),
         );
 
-    if (!_canDrag) return Expanded(child: build());
+    if (!_canDrag) return Expanded(child: _capped(build()));
 
     final width = MediaQuery.sizeOf(context).width;
     return Expanded(
-      child: DragTarget<int>(
+      child: _capped(DragTarget<int>(
         onWillAcceptWithDetails: (d) => d.data != p.element && _targets.contains(p.element),
         onAcceptWithDetails: (d) => widget.onDrop!(d.data, p.element),
         builder: (context, candidate, _) => LongPressDraggable<int>(
@@ -207,10 +207,15 @@ class _PitchViewState extends State<PitchView> {
           childWhenDragging: build(ghost: true),
           child: build(hovered: candidate.isNotEmpty),
         ),
-      ),
+      )),
     );
   }
 }
+
+/// Keeps name plates a sensible width in rows with only one to three players.
+Widget _capped(Widget child) => Center(
+      child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 104), child: child),
+    );
 
 /// One player on a pitch: kit, name plate and a label line.
 class PitchSlot extends StatelessWidget {
@@ -404,7 +409,7 @@ class SquadPitch extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [for (final w in r) Expanded(child: w)],
+                    children: [for (final w in r) Expanded(child: _capped(w))],
                   ),
                 ),
             ]),

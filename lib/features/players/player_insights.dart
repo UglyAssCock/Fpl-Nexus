@@ -239,7 +239,7 @@ class GwBreakdown extends StatelessWidget {
 
 Future<void> showGwBreakdown(BuildContext context, Bootstrap b, PlayerGwStat s) {
   return showModalBottomSheet<void>(
-    context: context,
+    context: context, useRootNavigator: true,
     showDragHandle: true,
     isScrollControlled: true,
     builder: (ctx) => SafeArea(
@@ -258,7 +258,7 @@ Future<void> showGwBreakdown(BuildContext context, Bootstrap b, PlayerGwStat s) 
 Future<void> showOpponentSheet(
     BuildContext context, Bootstrap b, PlayerFixture f) {
   return showModalBottomSheet<void>(
-    context: context,
+    context: context, useRootNavigator: true,
     showDragHandle: true,
     isScrollControlled: true,
     builder: (ctx) => _OpponentSheet(bootstrap: b, fixture: f),
@@ -433,7 +433,7 @@ class RankedStatGrid extends StatelessWidget {
     String fmt(double v) => v.toStringAsFixed(stat.decimals);
 
     showModalBottomSheet<void>(
-      context: context,
+      context: context, useRootNavigator: true,
       showDragHandle: true,
       isScrollControlled: true,
       builder: (ctx) => SafeArea(

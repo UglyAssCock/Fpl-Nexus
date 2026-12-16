@@ -55,7 +55,7 @@ Future<bool> signInAccount(BuildContext context, WidgetRef ref) async {
 /// Bottom sheet for one-tap switching between saved teams.
 Future<void> showAccountSwitcher(BuildContext context) {
   return showModalBottomSheet<void>(
-    context: context,
+    context: context, useRootNavigator: true,
     showDragHandle: true,
     isScrollControlled: true,
     builder: (_) => const _SwitcherSheet(),

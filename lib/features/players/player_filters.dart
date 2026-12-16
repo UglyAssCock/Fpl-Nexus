@@ -70,7 +70,7 @@ class _PlayerFilterBarState extends State<PlayerFilterBar> {
               tooltip: 'Filters & sort',
               onPressed: () async {
                 final r = await showModalBottomSheet<PlayerQuery>(
-                  context: context,
+                  context: context, useRootNavigator: true,
                   isScrollControlled: true,
                   builder: (_) => FilterSheet(
                       bootstrap: b, query: q, lockPosition: widget.lockPosition),

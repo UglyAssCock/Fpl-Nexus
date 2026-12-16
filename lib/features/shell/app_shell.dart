@@ -138,8 +138,8 @@ class PopNavBar extends StatelessWidget {
         child: Center(
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
-            margin: const EdgeInsets.symmetric(horizontal: 2.5, vertical: 7),
-            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 5),
+            margin: const EdgeInsets.symmetric(horizontal: 1.5, vertical: 7),
+            padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 5),
             decoration: BoxDecoration(
               color: selected ? c.highlight : Colors.transparent,
               borderRadius: BorderRadius.circular(12),
@@ -157,8 +157,8 @@ class PopNavBar extends StatelessWidget {
                     maxLines: 1,
                     style: TextStyle(
                         fontFamily: AppFonts.display,
-                        fontSize: 9.5,
-                        letterSpacing: 0.2,
+                        fontSize: MediaQuery.sizeOf(context).width < 400 ? 8.2 : 9,
+                        letterSpacing: 0,
                         color: fg)),
               ),
             ]),

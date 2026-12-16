@@ -21,7 +21,7 @@ Future<Player?> pickPlayer(
   String Function(Player p)? trailing,
 }) {
   return showModalBottomSheet<Player>(
-    context: context,
+    context: context, useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     builder: (ctx) => _PickerSheet(
