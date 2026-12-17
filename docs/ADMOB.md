@@ -56,6 +56,34 @@ Any unit can still be overridden with `--dart-define=ADMOB_BANNER_ID=…` (and
 `-PadmobAppId=…` or env `ADMOB_APP_ID`. The App ID and the units must belong to the
 same AdMob app.
 
+## No website? Free hosting with GitHub Pages
+`app-ads.txt` must sit at the root of the website you enter as **Developer website**
+in Play Console. A free GitHub Pages site works:
+1. On GitHub create a **public** repository named exactly `<username>.github.io`.
+2. Upload the three files from [`website/`](../website) (`app-ads.txt`, `index.md`,
+   `privacy.md`) to its root. Fill in your name and email in `privacy.md` first.
+3. Settings → Pages → Source: *Deploy from a branch*, branch `main`, folder `/ (root)`.
+4. After a minute check `https://<username>.github.io/app-ads.txt`.
+5. Play Console → Store settings → **Website**: `https://<username>.github.io`.
+   Privacy policy URL: `https://<username>.github.io/privacy.html`.
+6. AdMob → Apps → app-ads.txt → *Check for updates*. AdMob only verifies it once the
+   app is published on Play with that website (it can take up to 24 h).
+
+`app-ads.txt` is not required for ads to show, but without it some advertisers do not
+bid, so earnings are lower.
+
+## Testing real ads safely
+`dist/FFL-<ver>-*-REAL-ADS.apk` uses the production units. Before installing it:
+1. On the phone: Settings → Google → All services → Ads → copy the **advertising ID**
+   (if it was deleted, tap *Get new advertising ID*).
+2. AdMob → Settings → **Test devices** → Add: name, platform Android, paste the ID.
+3. Ads on that phone are then served as test ads labelled "Test Ad" through your real
+   units, so clicks cannot get your account suspended.
+
+A new AdMob app shows few or no ads (empty banners, "no fill") until AdMob has
+reviewed it, which needs the app to be live on Google Play. Empty ad slots in the
+real-ads build before that are expected, not a bug.
+
 ## Still to do in the AdMob console
 1. Publish `app-ads.txt` at the root of the developer website listed in Play Console:
    ```
