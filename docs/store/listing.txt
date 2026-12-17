@@ -1,0 +1,46 @@
+APP NAME (max 30 characters)
+Fantasy Football League (FPL)
+
+SHORT DESCRIPTION (max 80 characters)
+Your fantasy football companion: team, points, leagues, live scores & stats.
+
+FULL DESCRIPTION
+This is an independent third-party application and is not affiliated with, endorsed by, or associated with the Premier League or Fantasy Premier League.
+
+Fantasy Football League is a fast, modern companion for your fantasy football season, built on real, official game data.
+
+MY TEAM
+• See your squad on the pitch and rearrange it with drag and drop
+• Points tab: your team and points for every gameweek
+• Tap any player to see exactly how they scored: minutes, goals, assists, clean sheets, bonus and more
+• Captain, vice-captain and chips
+
+LIVE & FIXTURES
+• Live gameweek points with projected bonus and auto-subs
+• Match centre: events, line-ups, statistics, head to head and form
+• Fixture difficulty planner
+
+LEAGUES & CUPS
+• Classic and head-to-head leagues, monthly standings and new entries
+• League race chart and rank movement
+• Compare managers side by side
+• Cups with every round and your opponent
+
+STATS & NEWS
+• Gameweek summary and team of the week
+• Price change predictions and recent price changes
+• Injury news by club, newly added players, set-piece takers
+• Most valuable teams and best leagues
+
+MORE
+• Up to 30 teams with one-tap switching
+• Deadline reminders (24 hours, 2 hours or your own time)
+• Light, dark and system themes with 7 accent colours
+• Works offline with your last loaded data
+
+Sign-in is optional. Everything works with a public Manager ID.
+
+CATEGORY: Sports
+CONTACT EMAIL: your email
+WEBSITE: https://uglyasscock.github.io
+PRIVACY POLICY: https://uglyasscock.github.io/ffl/privacy.html
