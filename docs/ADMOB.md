@@ -69,6 +69,10 @@ in Play Console. A free GitHub Pages site works:
 6. AdMob → Apps → app-ads.txt → *Check for updates*. AdMob only verifies it once the
    app is published on Play with that website (it can take up to 24 h).
 
+Already using that site for another app? Keep its files: add the line to the existing
+`app-ads.txt` (one file serves every app that lists the site) and put this app's pages
+in a folder, e.g. `ffl/privacy.html`.
+
 `app-ads.txt` is not required for ads to show, but without it some advertisers do not
 bid, so earnings are lower.
 
